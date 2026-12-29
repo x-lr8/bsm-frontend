@@ -3,7 +3,9 @@ import { vi, it, expect, afterEach } from "vitest";
 import WorldHealth from "../../../src/features/worlds/WorldHealth";
 
 const mocks = vi.hoisted(() => ({ request: vi.fn() }));
-vi.mock("../../../src/api/transport", () => ({ request: mocks.request }));
+vi.mock("../../../src/api/operations", () => ({
+  callOperation: mocks.request,
+}));
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
@@ -49,10 +51,11 @@ it("previews an inactive world without a write and clears old reports on selecti
   await screen.findByText("Diagnostic report: Imported world");
   expect(screen.getByText(/Missing manifest/)).toBeVisible();
   expect(screen.getByText(/XP level: 4/)).toBeInTheDocument();
-  expect(mocks.request).toHaveBeenCalledWith(
-    "/api/server/Synthetic/world/health?world=Imported%20world",
-    { timeout: 0 },
-  );
+  expect(mocks.request).toHaveBeenCalledWith("inspect_world_health", {
+    path: { server_name: "Synthetic" },
+    query: { world: "Imported world" },
+    timeout: 0,
+  });
   fireEvent.change(screen.getByLabelText("Diagnostic world"), {
     target: { value: "Original" },
   });

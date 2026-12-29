@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Trash2, RotateCcw } from "lucide-react";
-import { request } from "../../api/transport";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../../contexts/AuthContext";
 import { useDialog } from "../../contexts/DialogContext";
@@ -67,8 +66,8 @@ function WorldEditor({
   );
   const trashMutation = useResourceMutation(
     (body, { session, signal }) =>
-      request("/api/server/" + encodeURIComponent(server) + "/world/trash", {
-        method: "POST",
+      callOperation("change_world_trash", {
+        path: { server_name: server },
         body,
         session,
         signal,
@@ -77,16 +76,13 @@ function WorldEditor({
   );
   const purgeMutation = useResourceMutation(
     (body, { session, signal }) =>
-      request(
-        "/api/server/" + encodeURIComponent(server) + "/world/trash/purge",
-        {
-          method: "POST",
-          body,
-          session,
-          signal,
-          timeout: 0,
-        },
-      ),
+      callOperation("purge_world_trash", {
+        path: { server_name: server },
+        body,
+        session,
+        signal,
+        timeout: 0,
+      }),
     [["world-settings"]],
   );
   const trash = data.trash ?? [];

@@ -56,23 +56,25 @@ beforeEach(() => {
   mocks.request.mockResolvedValue({ status: "success", message: "Saved" });
   mocks.role = "admin";
   mocks.confirm.mockResolvedValue(true);
-  mocks.operation.mockImplementation(async (id) =>
-    id === "get_world_settings"
-      ? {
-          active: "Original",
-          running: mocks.running,
-          trash: mocks.trash,
-          worlds: [
-            { name: "Original", size: 1024 },
-            { name: "Second", size: 512 },
-          ],
-          experiments: {
-            revision: "a".repeat(64),
-            flags: { unknown: true },
-            supported: { gametest: "Beta APIs" },
-          },
-        }
-      : { status: "success", message: "Saved", backup: "synthetic" },
+  mocks.operation.mockImplementation(async (id, options) =>
+    ["change_world_trash", "purge_world_trash"].includes(id)
+      ? mocks.request(id, options)
+      : id === "get_world_settings"
+        ? {
+            active: "Original",
+            running: mocks.running,
+            trash: mocks.trash,
+            worlds: [
+              { name: "Original", size: 1024 },
+              { name: "Second", size: 512 },
+            ],
+            experiments: {
+              revision: "a".repeat(64),
+              flags: { unknown: true },
+              supported: { gametest: "Beta APIs" },
+            },
+          }
+        : { status: "success", message: "Saved", backup: "synthetic" },
   );
 });
 afterEach(cleanup);
@@ -87,6 +89,7 @@ it("shows existing worlds and submits a confirmed switch", async () => {
     expect(mocks.operation).toHaveBeenCalledWith(
       "change_world_settings",
       expect.objectContaining({
+        path: { server_name: "Synthetic" },
         body: {
           action: "select",
           active: "Original",
@@ -123,6 +126,7 @@ it("writes only changed supported experiment flags and includes metadata revisio
     expect(mocks.operation).toHaveBeenCalledWith(
       "change_world_settings",
       expect.objectContaining({
+        path: { server_name: "Synthetic" },
         body: {
           action: "experiments",
           active: "Original",
@@ -162,9 +166,9 @@ it("protects the active world and confirms moving an inactive world to trash", a
   fireEvent.click(trash);
   await waitFor(() =>
     expect(mocks.request).toHaveBeenCalledWith(
-      "/api/server/Synthetic/world/trash",
+      "change_world_trash",
       expect.objectContaining({
-        method: "POST",
+        path: { server_name: "Synthetic" },
         body: {
           action: "archive",
           active: "Original",
@@ -186,8 +190,9 @@ it("restores from World Trash without replacing worlds and blocks running server
   fireEvent.click(screen.getByRole("button", { name: "Restore Archived" }));
   await waitFor(() =>
     expect(mocks.request).toHaveBeenCalledWith(
-      "/api/server/Synthetic/world/trash",
+      "change_world_trash",
       expect.objectContaining({
+        path: { server_name: "Synthetic" },
         body: {
           action: "restore",
           active: "Original",
@@ -234,8 +239,9 @@ it("confirms permanent deletion and sends only the chosen trash ID", async () =>
   fireEvent.click(button);
   await waitFor(() =>
     expect(mocks.request).toHaveBeenCalledWith(
-      "/api/server/Synthetic/world/trash/purge",
+      "purge_world_trash",
       expect.objectContaining({
+        path: { server_name: "Synthetic" },
         body: {
           action: "delete",
           active: "Original",
@@ -268,8 +274,9 @@ it("sends the exact reviewed trash contents when emptying", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Empty World Trash" }));
   await waitFor(() =>
     expect(mocks.request).toHaveBeenCalledWith(
-      "/api/server/Synthetic/world/trash/purge",
+      "purge_world_trash",
       expect.objectContaining({
+        path: { server_name: "Synthetic" },
         body: {
           action: "empty",
           active: "Original",

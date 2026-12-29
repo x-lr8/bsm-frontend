@@ -15,9 +15,11 @@ const mocks = vi.hoisted(() => ({
   toast: vi.fn(),
   imported: vi.fn(),
 }));
-vi.mock("../../../src/api/transport", () => ({ request: mocks.request }));
 vi.mock("../../../src/api/operations", () => ({
-  callOperation: async () => ({ files: ["example.zip"] }),
+  callOperation: async (id, options) =>
+    id === "list_available_worlds"
+      ? { files: ["example.zip"] }
+      : mocks.request(id, options),
 }));
 vi.mock("../../../src/contexts/DialogContext", () => ({
   useDialog: () => ({ confirmAction: mocks.confirm }),
@@ -54,7 +56,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.confirm.mockResolvedValue(true);
   mocks.request.mockImplementation(async (url) =>
-    url.includes("import-preview")
+    url === "preview_world_archive"
       ? preview
       : { status: "success", message: "Imported" },
   );
@@ -104,9 +106,9 @@ it("previews without mutation, prevents collisions and imports only after confir
   fireEvent.click(button);
   await waitFor(() =>
     expect(mocks.request).toHaveBeenCalledWith(
-      "/api/server/Synthetic/world/import-inactive",
+      "import_inactive_world",
       expect.objectContaining({
-        method: "POST",
+        path: { server_name: "Synthetic" },
         body: {
           filename: "example.zip",
           active: "Original",

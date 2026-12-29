@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { request } from "../../api/transport";
+import { callOperation } from "../../api/operations";
 import { useResourceMutation } from "../../app/resourceQueries";
 import { useDialog } from "../../contexts/DialogContext";
 import { useToast } from "../../contexts/ToastContext";
@@ -88,11 +88,14 @@ export default function PlayerRecovery({
   const { confirmAction } = useDialog();
   const { addToast } = useToast();
   const online = useOnline();
-  const base =
-    "/api/server/" + encodeURIComponent(server) + "/world/player-recovery";
   const mutation = useResourceMutation(
     (body, { session, signal }) =>
-      request(base, { method: "POST", body, session, signal }),
+      callOperation("recover_player_copy", {
+        path: { server_name: server },
+        body,
+        session,
+        signal,
+      }),
     [["world-settings"], queryKeys.serverProperties(server)],
   );
   const local = preview?.records.find((record) => record.kind === "local");
@@ -124,7 +127,11 @@ export default function PlayerRecovery({
     setPreview(null);
     setTarget("");
     try {
-      setPreview(await request(base));
+      setPreview(
+        await callOperation("preview_player_recovery", {
+          path: { server_name: server },
+        }),
+      );
     } catch (cause) {
       setError(cause.message || "Player inspection failed.");
     } finally {

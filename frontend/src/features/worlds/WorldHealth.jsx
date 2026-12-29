@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { request } from "../../api/transport";
+import { callOperation } from "../../api/operations";
 
 function PlayerDetails({ record }) {
   return (
@@ -66,13 +66,11 @@ export default function WorldHealth({ server, data, disabled }) {
     setError("");
     setReport(null);
     try {
-      const result = await request(
-        "/api/server/" +
-          encodeURIComponent(server) +
-          "/world/health?world=" +
-          encodeURIComponent(world),
-        { timeout: 0 },
-      );
+      const result = await callOperation("inspect_world_health", {
+        path: { server_name: server },
+        query: { world },
+        timeout: 0,
+      });
       setReport(result);
     } catch (cause) {
       setError(cause.message || "Diagnostics failed.");

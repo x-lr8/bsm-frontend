@@ -104,7 +104,7 @@ jobs:
       - name: Checkout backend integration target
         uses: actions/checkout@v7
         with:
-          repository: DMedina559/bedrock-server-manager
+          repository: ${{ github.repository == 'x-lr8/bsm-frontend' && 'x-lr8/bedrock-server-manager' || 'DMedina559/bedrock-server-manager' }}
           ref: dev
           path: backend
           persist-credentials: false

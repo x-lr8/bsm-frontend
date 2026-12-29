@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { callOperation } from "../../api/operations";
-import { request } from "../../api/transport";
 import { useResourceMutation } from "../../app/resourceQueries";
 import { useDialog } from "../../contexts/DialogContext";
 import { useToast } from "../../contexts/ToastContext";
@@ -33,7 +32,6 @@ export default function WorldImport({ server, data, disabled, onImported }) {
   const online = useOnline();
   const { user, sessionGeneration } = useAuth() ?? {};
   const identity = getPreferenceIdentity(user);
-  const base = "/api/server/" + encodeURIComponent(server) + "/world";
   const library = useQuery({
     queryKey: ["world-import-library", identity, sessionGeneration, server],
     enabled: open && online && Boolean(identity),
@@ -42,8 +40,8 @@ export default function WorldImport({ server, data, disabled, onImported }) {
   });
   const mutation = useResourceMutation(
     (body, { session, signal }) =>
-      request(base + "/import-inactive", {
-        method: "POST",
+      callOperation("import_inactive_world", {
+        path: { server_name: server },
         body,
         session,
         signal,
@@ -66,9 +64,10 @@ export default function WorldImport({ server, data, disabled, onImported }) {
     setError("");
     setPreview(null);
     try {
-      const result = await request(
-        base + "/import-preview?filename=" + encodeURIComponent(filename),
-      );
+      const result = await callOperation("preview_world_archive", {
+        path: { server_name: server },
+        query: { filename },
+      });
       setPreview(result);
     } catch (cause) {
       setError(cause.message || "Archive preview failed.");

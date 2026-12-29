@@ -14,7 +14,9 @@ const mocks = vi.hoisted(() => ({
   toast: vi.fn(),
   recovered: vi.fn(),
 }));
-vi.mock("../../../src/api/transport", () => ({ request: mocks.request }));
+vi.mock("../../../src/api/operations", () => ({
+  callOperation: mocks.request,
+}));
 vi.mock("../../../src/contexts/DialogContext", () => ({
   useDialog: () => ({ confirmAction: mocks.confirm }),
 }));
@@ -58,8 +60,8 @@ const preview = {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.confirm.mockResolvedValue(true);
-  mocks.request.mockImplementation(async (_, options) =>
-    options?.method === "POST"
+  mocks.request.mockImplementation(async (id) =>
+    id === "recover_player_copy"
       ? { status: "success", message: "Recovered" }
       : preview,
   );
@@ -112,9 +114,9 @@ it("previews records, prevents ambiguous targets and collisions, confirms a non-
   fireEvent.click(button);
   await waitFor(() => expect(mocks.recovered).toHaveBeenCalled());
   expect(mocks.request).toHaveBeenCalledWith(
-    "/api/server/Synthetic/world/player-recovery",
+    "recover_player_copy",
     expect.objectContaining({
-      method: "POST",
+      path: { server_name: "Synthetic" },
       body: {
         active: "Original",
         revision: preview.revision,
