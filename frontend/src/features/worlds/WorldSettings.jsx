@@ -14,6 +14,7 @@ import { callOperation } from "../../api/operations";
 import "../../pages/NetworkPorts.css";
 import WorldImport from "./WorldImport";
 import PlayerRecovery from "./PlayerRecovery";
+import WorldHealth from "./WorldHealth";
 
 function WorldEditor({
   server,
@@ -23,6 +24,7 @@ function WorldEditor({
   canWrite,
   canTrash,
   canPurge,
+  canHealth,
 }) {
   const [selection, setSelection] = useState("");
   const [name, setName] = useState("");
@@ -420,6 +422,16 @@ function WorldEditor({
         disabled={disabled}
         onImported={() => query.refetch()}
       />
+      {canHealth && (
+        <WorldHealth
+          key={data.active + ":" + data.running}
+          server={server}
+          data={data}
+          disabled={
+            blocked || !online || busy || query.isFetching || query.isError
+          }
+        />
+      )}
       <PlayerRecovery
         key={data.active + ":" + data.running}
         server={server}
@@ -564,6 +576,7 @@ export default function WorldSettings({ server, blocked }) {
           canWrite={can("change_world_settings", server)}
           canTrash={can("change_world_trash", server)}
           canPurge={can("purge_world_trash", server)}
+          canHealth={can("inspect_world_health", server)}
         />
       )}
     </section>

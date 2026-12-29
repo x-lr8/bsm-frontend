@@ -2700,6 +2700,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/server/{server_name}/world/health": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Inspect World Health */
+    get: operations["inspect_world_health"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/server/{server_name}/world/icon": {
     parameters: {
       query?: never;
@@ -8185,6 +8202,41 @@ export interface components {
       supported: {
         [key: string]: string;
       };
+    };
+    /** WorldHealthFinding */
+    WorldHealthFinding: {
+      /** Message */
+      message: string;
+      /**
+       * Severity
+       * @enum {string}
+       */
+      severity: "info" | "warning";
+    };
+    /** WorldHealthReport */
+    WorldHealthReport: {
+      /**
+       * Database
+       * @enum {string}
+       */
+      database: "player_records_readable" | "unavailable";
+      /** Findings */
+      findings: components["schemas"]["WorldHealthFinding"][];
+      /**
+       * Metadata
+       * @enum {string}
+       */
+      metadata: "readable" | "unavailable";
+      /** Omitted Findings */
+      omitted_findings: number;
+      /** Pack References */
+      pack_references: number | null;
+      /** Records */
+      records: components["schemas"]["RecoveryRecord"][];
+      /** Revision */
+      revision: string;
+      /** World */
+      world: string;
     };
     /** WorldImportPreview */
     WorldImportPreview: {
@@ -24254,6 +24306,111 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["TaskAcceptedResponse"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  inspect_world_health: {
+    parameters: {
+      query: {
+        world: string;
+      };
+      header?: never;
+      path: {
+        server_name: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorldHealthReport"];
         };
       };
       /** @description Bad Request */

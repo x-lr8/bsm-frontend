@@ -5375,6 +5375,43 @@
     "bodyTypes": [],
     "responseType": "json"
   },
+  "inspect_world_health": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": ["files:manage"]
+      },
+      {
+        "APIKeyCookie": []
+      }
+    ],
+    "access": {
+      "additional_checks": [],
+      "allowed_roles": ["admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "unsupported",
+      "required_permissions": ["files:manage"],
+      "resource_scope": "server",
+      "version": 1
+    },
+    "method": "GET",
+    "path": "/api/server/{server_name}/world/health",
+    "parameters": [
+      {
+        "name": "server_name",
+        "in": "path",
+        "required": true
+      },
+      {
+        "name": "world",
+        "in": "query",
+        "required": true
+      }
+    ],
+    "bodyRequired": false,
+    "bodyTypes": [],
+    "responseType": "json"
+  },
   "get_world_icon": {
     "security": [
       {

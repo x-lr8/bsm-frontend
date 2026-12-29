@@ -35,3 +35,13 @@ Keep both roadmaps synchronized.
   from this fork; publish the combined Docker image via the backend.
 - All fixtures and public docs must use synthetic examples, never private
   deployment data, connection details, credentials or player records.
+
+## Migration status
+
+The stable branch is paired with backend custom.5
+(`1a2ecaeda368fb8bbd5a51eaab9b34b5c1c3902f`). DEV contains that same
+frontend plus World Health & Player Diagnostics from backend
+`7106da9b35b7688881cc77716d1663a64925c1f3`. The backend source schema is
+generated from the matching revision. Contract-compatible backend commits may
+reuse the same frontend pin. Production promotion requires a DEV test and
+matching pinned source, not a floating branch.

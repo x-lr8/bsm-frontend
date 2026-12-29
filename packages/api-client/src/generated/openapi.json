@@ -12002,6 +12002,97 @@
         "title": "WorldExperiments",
         "type": "object"
       },
+      "WorldHealthFinding": {
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning"
+            ],
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "severity",
+          "message"
+        ],
+        "title": "WorldHealthFinding",
+        "type": "object"
+      },
+      "WorldHealthReport": {
+        "properties": {
+          "database": {
+            "enum": [
+              "player_records_readable",
+              "unavailable"
+            ],
+            "title": "Database",
+            "type": "string"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/WorldHealthFinding"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "metadata": {
+            "enum": [
+              "readable",
+              "unavailable"
+            ],
+            "title": "Metadata",
+            "type": "string"
+          },
+          "omitted_findings": {
+            "title": "Omitted Findings",
+            "type": "integer"
+          },
+          "pack_references": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pack References"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/RecoveryRecord"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "string"
+          },
+          "world": {
+            "title": "World",
+            "type": "string"
+          }
+        },
+        "required": [
+          "world",
+          "revision",
+          "metadata",
+          "database",
+          "pack_references",
+          "records",
+          "findings",
+          "omitted_findings"
+        ],
+        "title": "WorldHealthReport",
+        "type": "object"
+      },
       "WorldImportPreview": {
         "properties": {
           "behavior_packs": {
@@ -36668,6 +36759,164 @@
           "integration_tokens": "supported",
           "required_permissions": [
             "worlds:manage"
+          ],
+          "resource_scope": "server",
+          "version": 1
+        }
+      }
+    },
+    "/api/server/{server_name}/world/health": {
+      "get": {
+        "operationId": "inspect_world_health",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "server_name",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "title": "The name of the server",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "world",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "World",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldHealthReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": [
+              "files:manage"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Inspect World Health",
+        "tags": [
+          "Server Files"
+        ],
+        "x-bsm-access": {
+          "additional_checks": [],
+          "allowed_roles": [
+            "admin"
+          ],
+          "authentication": "required",
+          "classification": "permission",
+          "integration_tokens": "unsupported",
+          "required_permissions": [
+            "files:manage"
           ],
           "resource_scope": "server",
           "version": 1

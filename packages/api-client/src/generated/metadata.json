@@ -27,7 +27,7 @@
       "bsm_settings"
     ]
   },
-  "schemaHash": "c5798387e8b5ba8d7773482cd8c2409d8432bde03498c331f0c200b6e5dbc4f1",
+  "schemaHash": "377ed8219d5817ac8ab38626d7d08663425e1521502d76c97bafece4d7c4d746",
   "openapiVersion": "3.1.0",
   "title": "Bedrock Server Manager",
   "source": "DMedina559/bedrock-server-manager: bedrock_server_manager.web.contract",
@@ -115,6 +115,7 @@
     "import_inactive_world",
     "import_server_snapshot",
     "inspect_server_snapshot",
+    "inspect_world_health",
     "install_addon",
     "install_server",
     "install_world",
