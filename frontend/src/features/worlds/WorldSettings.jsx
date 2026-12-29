@@ -535,6 +535,10 @@ export default function WorldSettings({ server, blocked }) {
     retry: false,
   });
   if (!enabled) return null;
+  const validData =
+    query.data &&
+    typeof query.data.active === "string" &&
+    Array.isArray(query.data.worlds);
   return (
     <section className="network-panel">
       <div className="network-heading">
@@ -552,11 +556,11 @@ export default function WorldSettings({ server, blocked }) {
         Server name is just the advertised name. Level name selects a world
         folder. Use these controls instead of editing level-name directly.
       </p>
-      {query.isError && (
+      {(query.isError || (query.data && !validData)) && (
         <p role="alert">Could not read world settings. Refresh to retry.</p>
       )}
       {query.isPending && <p role="status">Loading worlds…</p>}
-      {query.data && (
+      {validData && (
         <WorldEditor
           key={
             server +

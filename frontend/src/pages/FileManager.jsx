@@ -101,6 +101,7 @@ function ServerFiles({ server, displayName }) {
     setError("");
   };
 
+  /** @param {"upload_server_file" | "read_server_file" | "save_server_file" | "download_server_file" | "delete_server_file" | "move_server_file" | "create_server_file"} operation */
   const perform = async (
     operation,
     options = {},

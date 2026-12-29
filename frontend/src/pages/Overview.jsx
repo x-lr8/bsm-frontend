@@ -42,7 +42,9 @@ const Overview = () => {
   const { isConnected, reconnect } = useWebSocket();
   const navigate = useNavigate();
   const [refreshing, setRefreshing] = useState(false);
-  const [rename, setRename] = useState(null);
+  const [rename, setRename] = useState(
+    /** @type {{serverName: string, value: string} | null} */ (null),
+  );
   const [renaming, setRenaming] = useState(false);
   const [layout, updateLayout] = usePreference("overviewLayout", "grid");
   const [sort, setSort] = usePreference("serverSort", {
