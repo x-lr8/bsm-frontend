@@ -25,6 +25,11 @@ describe("AccessControl", () => {
     });
 
     api.get.mockImplementation((url) => {
+      if (url === "/api/players/get")
+        return Promise.resolve({
+          status: "success",
+          players: [{ name: "Known Friend", xuid: "12345" }],
+        });
       if (url.includes("/allowlist/get")) {
         return Promise.resolve({
           status: "success",
@@ -79,6 +84,16 @@ describe("AccessControl", () => {
     });
   });
 
+  it("autofills a known gamertag's XUID for permissions", async () => {
+    render(<AccessControl />);
+    await screen.findByText("Player1");
+    fireEvent.click(screen.getByText("Permissions"));
+    await screen.findByText("AdminPlayer");
+    fireEvent.change(screen.getByLabelText("Player Name (Gamertag)"), {
+      target: { value: "Known Friend" },
+    });
+    expect(screen.getByLabelText("XUID")).toHaveValue("12345");
+  });
   it("adds player to allowlist", async () => {
     render(<AccessControl />);
 

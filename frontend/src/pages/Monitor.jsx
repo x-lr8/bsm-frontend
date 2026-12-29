@@ -42,7 +42,7 @@ const Monitor = () => {
     unsubscribe,
     addMessageListener,
   } = useWebSocket();
-  const { selectedServer, servers } = useServer();
+  const { selectedServer, selectedServerDisplayName, servers } = useServer();
   const { addToast } = useToast();
   const monitorQuery = useResourceQuery("monitor", selectedServer, {
     refetchInterval: isFallback ? 2000 : false,
@@ -247,7 +247,7 @@ const Monitor = () => {
       <QueryStatus query={monitorQuery} />
       <div className="monitor-heading">
         <div>
-          <h1>Server Monitor: {selectedServer}</h1>
+          <h1>Server Monitor: {selectedServerDisplayName || selectedServer}</h1>
           <div className="monitor-state">
             <span
               className={`status-indicator ${

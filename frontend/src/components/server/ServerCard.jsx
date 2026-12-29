@@ -62,8 +62,10 @@ function ServerCard({
   onAction,
   onUpdate,
   onCommand,
+  onRename,
 }) {
   const online = useOnline();
+  const displayName = server.display_name || server.name;
   const {
     data: propertyData,
     isPending: portsPending,
@@ -102,13 +104,13 @@ function ServerCard({
   return (
     <article
       className="server-card overview-server-card"
-      aria-label={`${server.name} server`}
+      aria-label={`${displayName} server`}
     >
       <button
         type="button"
         className="server-card-open"
         onClick={() => onOpen(server.name)}
-        aria-label={`Open ${server.name} monitor`}
+        aria-label={`Open ${displayName} monitor`}
       />
       <div className="card-header overview-card-header">
         <ResourceIcon
@@ -120,13 +122,22 @@ function ServerCard({
           )}
         />
         <div className="overview-server-identity">
-          <h3>{server.name}</h3>
+          <h3 title={server.name}>{displayName}</h3>
           <div className={`overview-server-status overview-status-${status}`}>
             <span className="overview-status-dot" aria-hidden="true" />
             <span>{status.toUpperCase()}</span>
           </div>
         </div>
-        <ServerCardMenu serverName={server.name} onNavigate={onOpen} />
+        <ServerCardMenu
+          serverName={server.name}
+          displayName={displayName}
+          onNavigate={onOpen}
+          onRename={
+            online && !busy && onRename
+              ? () => onRename(server.name, server.display_name || "")
+              : undefined
+          }
+        />
       </div>
       <div className="card-body overview-card-body">
         <div className="overview-detail-row">
@@ -136,7 +147,7 @@ function ServerCard({
         {isAdmin && (
           <div
             className="overview-detail-row"
-            aria-label={`${server.name} ports`}
+            aria-label={`${displayName} ports`}
           >
             <span>Ports</span>
             <strong
@@ -169,7 +180,7 @@ function ServerCard({
       </div>
       <div
         className="card-actions overview-card-actions"
-        aria-label={`${server.name} quick actions`}
+        aria-label={`${displayName} quick actions`}
       >
         {actions.map((action) => {
           const { Icon, label, title, className } = actionDefinitions[action];
@@ -193,8 +204,8 @@ function ServerCard({
               title={title}
               aria-label={
                 action === "command"
-                  ? `Send command to ${server.name}`
-                  : `${label} ${server.name}`
+                  ? `Send command to ${displayName}`
+                  : `${label} ${displayName}`
               }
               disabled={disabled}
               onClick={(event) => performAction(event, action)}

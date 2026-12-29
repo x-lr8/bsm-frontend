@@ -5,10 +5,20 @@ export const PAGE_INFO = {
     "Application Monitor",
     "Monitor application health, performance and diagnostics.",
   ],
+  "/network-ports": [
+    "Fleet",
+    "Network & Ports",
+    "Review and plan networking for all registered servers.",
+  ],
   "/monitor": [
     "Selected Server",
     "Monitor",
     "Monitor server status, resources and logs.",
+  ],
+  "/files": [
+    "Selected Server",
+    "File Manager",
+    "Browse, upload, download and edit server files.",
   ],
   "/backups": [
     "Selected Server",

@@ -5,6 +5,15 @@ application runtime, and preference storage. A separate Python distribution
 provides the compiled web interface to the Bedrock Server Manager backend. The
 same verified assets can also be distributed as a static npm package.
 
+## Custom fork development
+
+This frontend is maintained alongside the [custom Python backend](https://github.com/x-lr8/bedrock-server-manager).
+See the [roadmap](ROADMAP.md) for feature coverage, the branch/release pairing,
+and the generated API contract workflow. The combined Docker image is built
+and published by the backend repository, not by this repository. Native
+frontend changes preserve the same user-facing functionality as the previous
+patch-based build. The backend's published production release is unchanged.
+
 ## Quick start
 
 Install **Node.js 22.13+ (22.x) or 24+** and run these commands from the repository root:

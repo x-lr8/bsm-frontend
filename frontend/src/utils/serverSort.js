@@ -12,8 +12,14 @@ export function sortServers(servers, key = "name", direction = "asc") {
   const field = Object.hasOwn(SERVER_SORTS, key) ? key : "name";
   const sign = direction === "desc" ? -1 : 1;
   return [...servers].sort((a, b) => {
-    const av = field === "players" ? a.player_count : a[field];
-    const bv = field === "players" ? b.player_count : b[field];
+    const valueFor = (server) =>
+      field === "name"
+        ? server.display_name || server.name
+        : field === "players"
+          ? server.player_count
+          : server[field];
+    const av = valueFor(a);
+    const bv = valueFor(b);
     const known = (value) =>
       field === "players"
         ? Number.isFinite(value) && value >= 0

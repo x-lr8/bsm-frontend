@@ -1,5 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { MoreVertical, Wrench, Settings, Shield, Database } from "lucide-react";
+import {
+  MoreVertical,
+  Wrench,
+  Settings,
+  Shield,
+  Database,
+  Pencil,
+} from "lucide-react";
 
 const shortcuts = [
   { label: "Settings", path: "/server-config", Icon: Wrench },
@@ -8,7 +15,12 @@ const shortcuts = [
   { label: "Backups", path: "/backups", Icon: Database },
 ];
 
-export default function ServerCardMenu({ serverName, onNavigate }) {
+export default function ServerCardMenu({
+  serverName,
+  displayName = serverName,
+  onNavigate,
+  onRename,
+}) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const containerRef = useRef(null);
@@ -44,7 +56,7 @@ export default function ServerCardMenu({ serverName, onNavigate }) {
         ref={triggerRef}
         type="button"
         className="icon-button server-card-menu-trigger"
-        aria-label={`More options for ${serverName}`}
+        aria-label={`More options for ${displayName}`}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((previous) => !previous)}
@@ -55,8 +67,20 @@ export default function ServerCardMenu({ serverName, onNavigate }) {
         <nav
           id={panelId}
           className="server-card-menu-panel"
-          aria-label={`${serverName} shortcuts`}
+          aria-label={`${displayName} shortcuts`}
         >
+          {onRename && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                onRename();
+              }}
+            >
+              <Pencil size={16} aria-hidden="true" />
+              Rename Server
+            </button>
+          )}
           {shortcuts.map(({ label, path, Icon }) => (
             <button
               key={path}

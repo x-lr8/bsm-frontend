@@ -71,6 +71,39 @@ describe("Sidebar", () => {
     });
   });
 
+  it("shows a display name in the workspace dropdown but selects the original ID", async () => {
+    api.request.mockImplementation((url) => {
+      if (url === "/api/account")
+        return Promise.resolve(accessUser("admin", { username: "testuser" }));
+      if (url === "/api/servers")
+        return Promise.resolve({
+          status: "success",
+          servers: [
+            {
+              name: "TestServer",
+              display_name: "Example DEV",
+              status: "stopped",
+            },
+            {
+              name: "SecondServer",
+              display_name: "Example Creative",
+              status: "stopped",
+            },
+          ],
+        });
+      return Promise.resolve({});
+    });
+    render(<Sidebar />);
+    const option = await screen.findByRole("option", { name: "Example DEV" });
+    expect(option).toHaveValue("TestServer");
+    const picker = screen.getByRole("combobox");
+    fireEvent.change(picker, { target: { value: "SecondServer" } });
+    await waitFor(() => expect(picker).toHaveValue("SecondServer"));
+    expect(
+      screen.getByRole("option", { name: "Example Creative" }),
+    ).toBeInTheDocument();
+  });
+
   it("renders navigation items", async () => {
     await act(async () => {
       render(<Sidebar />);

@@ -91,6 +91,87 @@ describe("Overview", () => {
     );
   });
 
+  it("renames only the display name and keeps the original instance ID", async () => {
+    let displayName = "Example Creative";
+    api.request.mockImplementation((url, options) => {
+      if (url === "/api/servers") {
+        return Promise.resolve({
+          status: "success",
+          servers: [
+            {
+              name: "Server1",
+              display_name: displayName,
+              status: "stopped",
+              version: "1.0",
+              player_count: 0,
+            },
+          ],
+        });
+      }
+      if (url === "/api/server/Server1/settings/set") {
+        displayName = options.body.value;
+        return Promise.resolve({
+          status: "success",
+          server_name: "Server1",
+          message: "Saved",
+        });
+      }
+      if (url === "/api/account")
+        return Promise.resolve(accessUser("admin", { username: "admin" }));
+      return Promise.resolve({});
+    });
+    render(
+      <>
+        <Overview />
+        <Selection />
+      </>,
+    );
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "More options for Example Creative",
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Rename Server" }));
+    expect(screen.getByLabelText("Display name")).toHaveValue(
+      "Example Creative",
+    );
+    fireEvent.change(screen.getByLabelText("Display name"), {
+      target: { value: "Example DEV" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save name" }));
+    await waitFor(() =>
+      expect(api.request).toHaveBeenCalledWith(
+        "/api/server/Server1/settings/set",
+        expect.objectContaining({
+          method: "POST",
+          body: { key: "custom.bsm_display_name", value: "Example DEV" },
+        }),
+      ),
+    );
+    expect(
+      await screen.findByRole("heading", { name: "Example DEV" }),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "More options for Example DEV" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Rename Server" }));
+    fireEvent.change(screen.getByLabelText("Display name"), {
+      target: { value: "" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save name" }));
+    expect(
+      await screen.findByRole("heading", { name: "Server1" }),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open Server1 monitor" }),
+    );
+    await waitFor(() =>
+      expect(screen.getByLabelText("Selected server")).toHaveTextContent(
+        "Server1",
+      ),
+    );
+  });
+
   it("renders server list", async () => {
     render(<Overview />);
     await waitFor(() =>

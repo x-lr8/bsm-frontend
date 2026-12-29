@@ -1,3 +1,4 @@
+import WorldSettings from "../features/worlds/WorldSettings";
 import DraftConflictNotice from "../components/DraftConflictNotice";
 import { callOperation } from "../api/operations";
 import { useEditableDraft } from "../app/useEditableDraft";
@@ -45,10 +46,16 @@ const PROPERTY_GROUPS = {
     "client-side-chunk-generation-enabled",
     "server-build-radius-ratio",
     "disable-player-interaction",
+    "persistent-ticking-area-max-count",
+    "persistent-ticking-area-max-chunks",
+    "transient-ticking-area-max-chunks",
   ],
   Network: [
     "server-port",
     "server-portv6",
+    "server-ip",
+    "server-public-ip",
+    "server-udp-ports",
     "transport",
     "enable-lan-visibility",
     "compression-threshold",
@@ -59,6 +66,9 @@ const PROPERTY_GROUPS = {
     "server-authoritative-movement-strict",
     "server-authoritative-dismount-strict",
     "server-authoritative-entity-interactions-strict",
+    "server-authoritative-entity-attack-request-validation",
+    "server-authoritative-entity-attack-range-validation",
+    "server-authoritative-entity-attack-range-tolerance",
     "player-position-acceptance-threshold",
     "player-movement-action-direction-threshold",
     "server-authoritative-block-breaking-pick-range-scalar",
@@ -77,11 +87,95 @@ const PROPERTY_GROUPS = {
     "allow-inbound-script-debugging",
     "script-debugger-auto-attach",
     "enable-profiler",
+    "allow-player-joining",
+    "server-performance-warning-threshold-ms",
+    "server-performance-warning-cooldown-minutes",
+    "force-inbound-debug-port",
+    "script-debugger-listen-address",
+    "script-debugger-auto-attach-connect-address",
+    "script-debugger-auto-attach-timeout",
+    "script-debugger-passcode",
+    "script-watchdog-enable",
+    "script-watchdog-enable-exception-handling",
+    "script-watchdog-enable-shutdown",
+    "script-watchdog-hang-exception",
+    "script-watchdog-hang-threshold",
+    "script-watchdog-spike-threshold",
+    "script-watchdog-slow-threshold",
+    "script-watchdog-memory-warning",
+    "script-watchdog-memory-limit",
+    "script-watchdog-timeout",
+    "diagnostics-capture-auto-start",
+    "diagnostics-capture-max-files",
+    "diagnostics-capture-max-file-size",
+    "disable-client-vibrant-visuals",
+    "sentry-rate-limit-window",
+    "sentry-max-events-per-window",
+    "enable-editor-network-metrics",
+    "convert-world-to-editor-project",
   ],
 };
 const EMPTY_PROPERTIES = [];
+
+// Suggestions are not effective settings. Only explicit configuration enters the draft.
+const INITIAL_VALUES = {
+  "server-portv6": "19133",
+  transport: "raknet",
+  gamemode: "survival",
+  difficulty: "normal",
+  "default-player-permission-level": "member",
+  "content-log-level": "info",
+  "compression-algorithm": "zlib",
+  "chat-restriction": "None",
+  "script-debugger-auto-attach": "disabled",
+  "allow-cheats": "false",
+  "online-mode": "true",
+  "allow-list": "false",
+  "texturepack-required": "false",
+  "content-log-file-enabled": "false",
+  "content-log-console-output-enabled": "false",
+  "force-gamemode": "false",
+  "enable-lan-visibility": "true",
+  "server-authoritative-movement-strict": "false",
+  "server-authoritative-dismount-strict": "false",
+  "server-authoritative-entity-interactions-strict": "false",
+  "disable-player-interaction": "false",
+  "client-side-chunk-generation-enabled": "true",
+  "block-network-ids-are-hashes": "true",
+  "disable-persona": "false",
+  "disable-custom-skins": "false",
+  "allow-outbound-script-debugging": "false",
+  "allow-inbound-script-debugging": "false",
+  "enable-profiler": "true",
+  "allow-player-joining": "true",
+  "script-watchdog-enable": "true",
+  "script-watchdog-enable-exception-handling": "true",
+  "script-watchdog-enable-shutdown": "true",
+  "script-watchdog-hang-exception": "true",
+  "diagnostics-capture-auto-start": "false",
+  "disable-client-vibrant-visuals": "true",
+  "enable-editor-network-metrics": "true",
+  "convert-world-to-editor-project": "false",
+};
+
+function availableProperties(properties, rawContent) {
+  const known = new Map(
+    Object.values(PROPERTY_GROUPS)
+      .flat()
+      .map((key) => [key, INITIAL_VALUES[key] ?? ""]),
+  );
+  for (const line of rawContent.split(/\r?\n/)) {
+    const match = line.match(/^\s*#\s*([a-z][a-z0-9-]*)\s*=(.*)$/i);
+    if (match) known.set(match[1], match[2].trim());
+  }
+  for (const prop of properties) known.delete(prop.key);
+  return [
+    ...properties,
+    ...Array.from(known, ([key, value]) => ({ key, value, missing: true })),
+  ].sort((a, b) => a.key.localeCompare(b.key));
+}
 const ServerProperties = () => {
-  const { selectedServer } = useServer();
+  const { selectedServer, selectedServerDisplayName } = useServer();
   const resourceQuery = useResourceQuery("properties", selectedServer);
   const draftData = useMemo(
     () =>
@@ -105,6 +199,7 @@ const ServerProperties = () => {
   } = draft;
   const loading = resourceQuery.isFetching;
   const [searchTerm, setSearchTerm] = useState("");
+  const [showAllFields, setShowAllFields] = useState(false);
   const [showRawModal, setShowRawModal] = useState(false);
   const rawQuery = useResourceQuery("rawProperties", selectedServer, {
     enabled: showRawModal,
@@ -155,7 +250,7 @@ const ServerProperties = () => {
     if (saving || draft.conflicted) return;
 
     const propsObj = properties.reduce((acc, curr) => {
-      acc[curr.key] = curr.value;
+      if (curr.key !== "level-name") acc[curr.key] = curr.value;
       return acc;
     }, {});
     try {
@@ -203,6 +298,10 @@ const ServerProperties = () => {
       addToast("Property key cannot be empty.", "error");
       return;
     }
+    if (newPropKey.trim() === "level-name") {
+      addToast("Use World settings to change the active world.", "warning");
+      return;
+    }
     const exists = properties.some((p) => p.key === newPropKey.trim());
     if (exists) {
       addToast(`Property '${newPropKey}' already exists.`, "warning");
@@ -220,6 +319,24 @@ const ServerProperties = () => {
     addToast(`Added property '${newPropKey}'. Click Save to apply.`, "info");
   };
 
+  const configureProperty = (prop) => {
+    setProperties((prev) =>
+      prev.some((p) => p.key === prop.key)
+        ? prev
+        : [...prev, { key: prop.key, value: prop.value }].sort((a, b) =>
+            a.key.localeCompare(b.key),
+          ),
+    );
+  };
+
+  const displayedProperties = useMemo(
+    () =>
+      showAllFields
+        ? availableProperties(properties, resourceQuery.data?.raw_content ?? "")
+        : properties,
+    [showAllFields, properties, resourceQuery.data?.raw_content],
+  );
+
   // Group properties based on PROPERTY_GROUPS and filter by searchTerm
   const groupedProperties = useMemo(() => {
     // Initialize groups defensively
@@ -230,7 +347,7 @@ const ServerProperties = () => {
       groups[key] = [];
     });
     const lowerSearch = searchTerm.toLowerCase();
-    properties.forEach((prop) => {
+    displayedProperties.forEach((prop) => {
       if (!prop.key.toLowerCase().includes(lowerSearch)) return;
       let placed = false;
       for (const [groupName, keys] of Object.entries(PROPERTY_GROUPS)) {
@@ -246,8 +363,43 @@ const ServerProperties = () => {
       }
     });
     return groups;
-  }, [properties, searchTerm]);
+  }, [displayedProperties, searchTerm]);
   const renderInput = (prop) => {
+    if (prop.key === "level-name") {
+      return (
+        <>
+          <input
+            className="form-input"
+            value={prop.missing ? "Bedrock level" : prop.value}
+            readOnly
+            aria-label="level-name"
+          />
+          <p className="form-help-text">
+            Select, create or rename through World settings above.
+          </p>
+        </>
+      );
+    }
+    if (prop.missing) {
+      return (
+        <>
+          <span className="form-label">
+            Not configured
+            {prop.value && prop.key !== "script-debugger-passcode"
+              ? ` (suggested: ${prop.value})`
+              : ""}
+          </span>
+          <button
+            type="button"
+            className="action-button secondary"
+            aria-label={`Configure ${prop.key}`}
+            onClick={() => configureProperty(prop)}
+          >
+            Configure
+          </button>
+        </>
+      );
+    }
     const key = prop.key;
     const value = prop.value;
 
@@ -273,6 +425,15 @@ const ServerProperties = () => {
         "allow-outbound-script-debugging",
         "allow-inbound-script-debugging",
         "enable-profiler",
+        "allow-player-joining",
+        "script-watchdog-enable",
+        "script-watchdog-enable-exception-handling",
+        "script-watchdog-enable-shutdown",
+        "script-watchdog-hang-exception",
+        "diagnostics-capture-auto-start",
+        "disable-client-vibrant-visuals",
+        "enable-editor-network-metrics",
+        "convert-world-to-editor-project",
       ].includes(key) ||
       value === "true" ||
       value === "false";
@@ -420,7 +581,7 @@ const ServerProperties = () => {
     // Default text input
     return (
       <input
-        type="text"
+        type={key === "script-debugger-passcode" ? "password" : "text"}
         id={key}
         className="form-input"
         value={value}
@@ -459,7 +620,9 @@ const ServerProperties = () => {
           marginBottom: "calc(20px * var(--bsm-spacing-scale))",
         }}
       >
-        <h1>Server Properties: {selectedServer}</h1>
+        <h1>
+          Server Properties: {selectedServerDisplayName || selectedServer}
+        </h1>
         <div
           style={{
             display: "flex",
@@ -468,6 +631,15 @@ const ServerProperties = () => {
             justifyContent: "flex-end",
           }}
         >
+          <button
+            type="button"
+            className="action-button secondary"
+            aria-pressed={showAllFields}
+            onClick={() => setShowAllFields((previous) => !previous)}
+            disabled={loading || saving}
+          >
+            {showAllFields ? "Show Configured Only" : "Show All Fields"}
+          </button>
           {!setupFlow && (
             <button
               className="action-button secondary"
@@ -549,6 +721,18 @@ const ServerProperties = () => {
             Unsaved changes
           </p>
         )}
+      {showAllFields && (
+        <p role="status">
+          Showing known and commented-out properties. Configure an unset field
+          to edit it; nothing is added to the file until you save.
+        </p>
+      )}
+      {!setupFlow && (
+        <WorldSettings
+          server={selectedServer}
+          blocked={draft.dirty || draft.conflicted || saving || loading}
+        />
+      )}
       {/* Search Bar */}
       <div
         style={{
@@ -661,7 +845,7 @@ const ServerProperties = () => {
                             }}
                           >
                             <label
-                              htmlFor={prop.key}
+                              htmlFor={prop.missing ? undefined : prop.key}
                               className="form-label"
                               style={{
                                 marginBottom:

@@ -80,7 +80,12 @@ function ServerBackups({ prepared, onPrepared }) {
   const bytes = (value) =>
     formatByteValue(value, units.memory, units.precision);
   const { date } = useTimeFormat();
-  const { selectedServer, setSelectedServer, refreshServers } = useServer();
+  const {
+    selectedServer,
+    selectedServerDisplayName,
+    setSelectedServer,
+    refreshServers,
+  } = useServer();
   const { sessionGeneration } = useAuth();
   const { can } = useAccess();
   const { confirmAction } = useDialog();
@@ -392,7 +397,8 @@ function ServerBackups({ prepared, onPrepared }) {
       <div className="header">
         <div>
           <h1>
-            <Archive size={24} /> Backups: {selectedServer}
+            <Archive size={24} /> Backups:{" "}
+            {selectedServerDisplayName || selectedServer}
           </h1>
           <p className="backup-page-subtitle">
             Create, inspect and restore recovery points.

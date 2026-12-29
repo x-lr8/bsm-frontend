@@ -249,7 +249,9 @@ function InstanceCard({
                   className={`instance-server-dot ${running(server) ? "running" : ""}`}
                 />
                 <div>
-                  <strong>{server.name}</strong>
+                  <strong title={server.name}>
+                    {server.display_name || server.name}
+                  </strong>
                   <small>{profile.name}</small>
                   <small>
                     {server.status ?? "Unknown"}

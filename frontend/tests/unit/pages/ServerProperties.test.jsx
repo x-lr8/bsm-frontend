@@ -108,6 +108,92 @@ describe("ServerProperties", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows all known and commented fields without adding them to the save", async () => {
+    const user = userEvent.setup();
+    api.get.mockResolvedValue({
+      status: "success",
+      properties: { "server-name": "My Server", "allow-cheats": "false" },
+      raw_content:
+        "# future-option=example\n# server-udp-ports=19132\n# explanatory text",
+    });
+    renderWithProviders(<ServerProperties />);
+    await screen.findByDisplayValue("My Server");
+    expect(
+      screen.queryByRole("button", { name: "Configure transport" }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show All Fields" }));
+    expect(
+      screen.getByRole("button", { name: "Configure transport" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Configure server-portv6" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Configure future-option" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Unsaved changes")).not.toBeInTheDocument();
+
+    await user.click(screen.getAllByText("Save Changes")[0]);
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith(
+        expect.stringContaining("/properties/set"),
+        { properties: { "server-name": "My Server", "allow-cheats": "false" } },
+      ),
+    );
+  });
+
+  it("configures missing fields, filters them, and retains edits when hiding unset fields", async () => {
+    const user = userEvent.setup();
+    api.get.mockResolvedValue({
+      status: "success",
+      properties: { "server-name": "My Server", "allow-cheats": "false" },
+      raw_content: "# server-udp-ports=19132\n# future-option=example",
+    });
+    renderWithProviders(<ServerProperties />);
+    await screen.findByDisplayValue("My Server");
+    await user.click(screen.getByRole("button", { name: "Show All Fields" }));
+    const filter = screen.getByRole("textbox", {
+      name: "Filter server properties",
+    });
+    await user.type(filter, "transport");
+    expect(
+      screen.queryByRole("button", { name: "Configure server-portv6" }),
+    ).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Configure transport" }),
+    );
+    await user.selectOptions(screen.getByLabelText("transport"), "nethernet");
+    await user.clear(filter);
+    await user.click(
+      screen.getByRole("button", { name: "Configure server-udp-ports" }),
+    );
+    const udpPorts = screen.getByLabelText("server udp ports");
+    expect(udpPorts).toHaveValue("19132");
+    await user.clear(udpPorts);
+    await user.type(udpPorts, "19134:19132");
+    await user.click(
+      screen.getByRole("button", { name: "Show Configured Only" }),
+    );
+    expect(screen.getByLabelText("transport")).toHaveValue("nethernet");
+    expect(
+      screen.queryByRole("button", { name: "Configure future-option" }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getAllByText("Save Changes")[0]);
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith(
+        expect.stringContaining("/properties/set"),
+        {
+          properties: {
+            "server-name": "My Server",
+            "allow-cheats": "false",
+            transport: "nethernet",
+            "server-udp-ports": "19134:19132",
+          },
+        },
+      ),
+    );
+  });
+
   it("renders properties form and saves changes", async () => {
     const user = userEvent.setup();
     renderWithProviders(<ServerProperties />);

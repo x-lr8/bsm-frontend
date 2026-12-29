@@ -2369,6 +2369,72 @@
     "bodyTypes": ["application/json"],
     "responseType": "json"
   },
+  "add_friend": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": ["allowlist:manage", "players:manage"]
+      },
+      {
+        "APIKeyCookie": []
+      },
+      {
+        "IntegrationToken": []
+      }
+    ],
+    "access": {
+      "additional_checks": [],
+      "allowed_roles": ["moderator", "admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "supported",
+      "required_permissions": ["allowlist:manage", "players:manage"],
+      "resource_scope": "global",
+      "version": 1
+    },
+    "method": "POST",
+    "path": "/api/players/friends/add",
+    "parameters": [],
+    "bodyRequired": true,
+    "bodyTypes": ["application/json"],
+    "responseType": "json"
+  },
+  "delete_friend": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": [
+          "allowlist:manage",
+          "permissions:manage",
+          "players:manage"
+        ]
+      },
+      {
+        "APIKeyCookie": []
+      },
+      {
+        "IntegrationToken": []
+      }
+    ],
+    "access": {
+      "additional_checks": [],
+      "allowed_roles": ["moderator", "admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "supported",
+      "required_permissions": [
+        "allowlist:manage",
+        "permissions:manage",
+        "players:manage"
+      ],
+      "resource_scope": "global",
+      "version": 1
+    },
+    "method": "DELETE",
+    "path": "/api/players/friends/delete",
+    "parameters": [],
+    "bodyRequired": true,
+    "bodyTypes": ["application/json"],
+    "responseType": "json"
+  },
   "list_players": {
     "security": [
       {
@@ -4368,6 +4434,282 @@
     "bodyTypes": [],
     "responseType": "json"
   },
+  "delete_server_file": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": ["files:manage"]
+      },
+      {
+        "APIKeyCookie": []
+      }
+    ],
+    "access": {
+      "additional_checks": ["recent-interactive-verification"],
+      "allowed_roles": ["admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "unsupported",
+      "required_permissions": ["files:manage"],
+      "resource_scope": "server",
+      "version": 1
+    },
+    "method": "DELETE",
+    "path": "/api/server/{server_name}/files",
+    "parameters": [
+      {
+        "name": "server_name",
+        "in": "path",
+        "required": true
+      },
+      {
+        "name": "path",
+        "in": "query",
+        "required": true
+      }
+    ],
+    "bodyRequired": false,
+    "bodyTypes": [],
+    "responseType": "json"
+  },
+  "list_server_files": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": ["files:manage"]
+      },
+      {
+        "APIKeyCookie": []
+      }
+    ],
+    "access": {
+      "additional_checks": [],
+      "allowed_roles": ["admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "unsupported",
+      "required_permissions": ["files:manage"],
+      "resource_scope": "server",
+      "version": 1
+    },
+    "method": "GET",
+    "path": "/api/server/{server_name}/files",
+    "parameters": [
+      {
+        "name": "server_name",
+        "in": "path",
+        "required": true
+      },
+      {
+        "name": "path",
+        "in": "query",
+        "required": false
+      }
+    ],
+    "bodyRequired": false,
+    "bodyTypes": [],
+    "responseType": "json"
+  },
+  "create_server_file": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": ["files:manage"]
+      },
+      {
+        "APIKeyCookie": []
+      }
+    ],
+    "access": {
+      "additional_checks": ["recent-interactive-verification"],
+      "allowed_roles": ["admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "unsupported",
+      "required_permissions": ["files:manage"],
+      "resource_scope": "server",
+      "version": 1
+    },
+    "method": "POST",
+    "path": "/api/server/{server_name}/files/create",
+    "parameters": [
+      {
+        "name": "server_name",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "bodyRequired": true,
+    "bodyTypes": ["application/json"],
+    "responseType": "json"
+  },
+  "download_server_file": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": ["files:manage"]
+      },
+      {
+        "APIKeyCookie": []
+      }
+    ],
+    "access": {
+      "additional_checks": [],
+      "allowed_roles": ["admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "unsupported",
+      "required_permissions": ["files:manage"],
+      "resource_scope": "server",
+      "version": 1
+    },
+    "method": "GET",
+    "path": "/api/server/{server_name}/files/download",
+    "parameters": [
+      {
+        "name": "server_name",
+        "in": "path",
+        "required": true
+      },
+      {
+        "name": "path",
+        "in": "query",
+        "required": true
+      }
+    ],
+    "bodyRequired": false,
+    "bodyTypes": [],
+    "responseType": "blob"
+  },
+  "move_server_file": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": ["files:manage"]
+      },
+      {
+        "APIKeyCookie": []
+      }
+    ],
+    "access": {
+      "additional_checks": ["recent-interactive-verification"],
+      "allowed_roles": ["admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "unsupported",
+      "required_permissions": ["files:manage"],
+      "resource_scope": "server",
+      "version": 1
+    },
+    "method": "POST",
+    "path": "/api/server/{server_name}/files/move",
+    "parameters": [
+      {
+        "name": "server_name",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "bodyRequired": true,
+    "bodyTypes": ["application/json"],
+    "responseType": "json"
+  },
+  "read_server_file": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": ["files:manage"]
+      },
+      {
+        "APIKeyCookie": []
+      }
+    ],
+    "access": {
+      "additional_checks": [],
+      "allowed_roles": ["admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "unsupported",
+      "required_permissions": ["files:manage"],
+      "resource_scope": "server",
+      "version": 1
+    },
+    "method": "GET",
+    "path": "/api/server/{server_name}/files/text",
+    "parameters": [
+      {
+        "name": "server_name",
+        "in": "path",
+        "required": true
+      },
+      {
+        "name": "path",
+        "in": "query",
+        "required": true
+      }
+    ],
+    "bodyRequired": false,
+    "bodyTypes": [],
+    "responseType": "json"
+  },
+  "save_server_file": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": ["files:manage"]
+      },
+      {
+        "APIKeyCookie": []
+      }
+    ],
+    "access": {
+      "additional_checks": ["recent-interactive-verification"],
+      "allowed_roles": ["admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "unsupported",
+      "required_permissions": ["files:manage"],
+      "resource_scope": "server",
+      "version": 1
+    },
+    "method": "PUT",
+    "path": "/api/server/{server_name}/files/text",
+    "parameters": [
+      {
+        "name": "server_name",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "bodyRequired": true,
+    "bodyTypes": ["application/json"],
+    "responseType": "json"
+  },
+  "upload_server_file": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": ["files:manage"]
+      },
+      {
+        "APIKeyCookie": []
+      }
+    ],
+    "access": {
+      "additional_checks": ["recent-interactive-verification"],
+      "allowed_roles": ["admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "unsupported",
+      "required_permissions": ["files:manage"],
+      "resource_scope": "server",
+      "version": 1
+    },
+    "method": "POST",
+    "path": "/api/server/{server_name}/files/upload",
+    "parameters": [
+      {
+        "name": "server_name",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "bodyRequired": true,
+    "bodyTypes": ["multipart/form-data"],
+    "responseType": "json"
+  },
   "get_permissions": {
     "security": [
       {
@@ -5068,6 +5410,75 @@
     "bodyTypes": [],
     "responseType": "blob"
   },
+  "import_inactive_world": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": ["files:manage"]
+      },
+      {
+        "APIKeyCookie": []
+      }
+    ],
+    "access": {
+      "additional_checks": ["recent-interactive-verification"],
+      "allowed_roles": ["admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "unsupported",
+      "required_permissions": ["files:manage"],
+      "resource_scope": "server",
+      "version": 1
+    },
+    "method": "POST",
+    "path": "/api/server/{server_name}/world/import-inactive",
+    "parameters": [
+      {
+        "name": "server_name",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "bodyRequired": true,
+    "bodyTypes": ["application/json"],
+    "responseType": "json"
+  },
+  "preview_world_archive": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": ["files:manage"]
+      },
+      {
+        "APIKeyCookie": []
+      }
+    ],
+    "access": {
+      "additional_checks": [],
+      "allowed_roles": ["admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "unsupported",
+      "required_permissions": ["files:manage"],
+      "resource_scope": "server",
+      "version": 1
+    },
+    "method": "GET",
+    "path": "/api/server/{server_name}/world/import-preview",
+    "parameters": [
+      {
+        "name": "server_name",
+        "in": "path",
+        "required": true
+      },
+      {
+        "name": "filename",
+        "in": "query",
+        "required": true
+      }
+    ],
+    "bodyRequired": false,
+    "bodyTypes": [],
+    "responseType": "json"
+  },
   "install_world": {
     "security": [
       {
@@ -5092,6 +5503,70 @@
     },
     "method": "POST",
     "path": "/api/server/{server_name}/world/install",
+    "parameters": [
+      {
+        "name": "server_name",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "bodyRequired": true,
+    "bodyTypes": ["application/json"],
+    "responseType": "json"
+  },
+  "preview_player_recovery": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": ["files:manage"]
+      },
+      {
+        "APIKeyCookie": []
+      }
+    ],
+    "access": {
+      "additional_checks": [],
+      "allowed_roles": ["admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "unsupported",
+      "required_permissions": ["files:manage"],
+      "resource_scope": "server",
+      "version": 1
+    },
+    "method": "GET",
+    "path": "/api/server/{server_name}/world/player-recovery",
+    "parameters": [
+      {
+        "name": "server_name",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "bodyRequired": false,
+    "bodyTypes": [],
+    "responseType": "json"
+  },
+  "recover_player_copy": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": ["files:manage"]
+      },
+      {
+        "APIKeyCookie": []
+      }
+    ],
+    "access": {
+      "additional_checks": ["recent-interactive-verification"],
+      "allowed_roles": ["admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "unsupported",
+      "required_permissions": ["files:manage"],
+      "resource_scope": "server",
+      "version": 1
+    },
+    "method": "POST",
+    "path": "/api/server/{server_name}/world/player-recovery",
     "parameters": [
       {
         "name": "server_name",
@@ -5136,6 +5611,134 @@
     ],
     "bodyRequired": false,
     "bodyTypes": [],
+    "responseType": "json"
+  },
+  "get_world_settings": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": ["files:manage"]
+      },
+      {
+        "APIKeyCookie": []
+      }
+    ],
+    "access": {
+      "additional_checks": [],
+      "allowed_roles": ["admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "unsupported",
+      "required_permissions": ["files:manage"],
+      "resource_scope": "server",
+      "version": 1
+    },
+    "method": "GET",
+    "path": "/api/server/{server_name}/world/settings",
+    "parameters": [
+      {
+        "name": "server_name",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "bodyRequired": false,
+    "bodyTypes": [],
+    "responseType": "json"
+  },
+  "change_world_settings": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": ["files:manage"]
+      },
+      {
+        "APIKeyCookie": []
+      }
+    ],
+    "access": {
+      "additional_checks": ["recent-interactive-verification"],
+      "allowed_roles": ["admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "unsupported",
+      "required_permissions": ["files:manage"],
+      "resource_scope": "server",
+      "version": 1
+    },
+    "method": "POST",
+    "path": "/api/server/{server_name}/world/settings",
+    "parameters": [
+      {
+        "name": "server_name",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "bodyRequired": true,
+    "bodyTypes": ["application/json"],
+    "responseType": "json"
+  },
+  "change_world_trash": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": ["files:manage"]
+      },
+      {
+        "APIKeyCookie": []
+      }
+    ],
+    "access": {
+      "additional_checks": ["recent-interactive-verification"],
+      "allowed_roles": ["admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "unsupported",
+      "required_permissions": ["files:manage"],
+      "resource_scope": "server",
+      "version": 1
+    },
+    "method": "POST",
+    "path": "/api/server/{server_name}/world/trash",
+    "parameters": [
+      {
+        "name": "server_name",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "bodyRequired": true,
+    "bodyTypes": ["application/json"],
+    "responseType": "json"
+  },
+  "purge_world_trash": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": ["files:manage"]
+      },
+      {
+        "APIKeyCookie": []
+      }
+    ],
+    "access": {
+      "additional_checks": ["recent-interactive-verification"],
+      "allowed_roles": ["admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "unsupported",
+      "required_permissions": ["files:manage"],
+      "resource_scope": "server",
+      "version": 1
+    },
+    "method": "POST",
+    "path": "/api/server/{server_name}/world/trash/purge",
+    "parameters": [
+      {
+        "name": "server_name",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "bodyRequired": true,
+    "bodyTypes": ["application/json"],
     "responseType": "json"
   },
   "list_servers": {

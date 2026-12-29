@@ -177,6 +177,9 @@ export const ServerProvider = ({ children }) => {
       servers,
       offlineSnapshot: serverQuery.data?.offline ?? null,
       selectedServer: currentSelection,
+      selectedServerDisplayName:
+        servers.find((server) => server.name === currentSelection)
+          ?.display_name || currentSelection,
       setSelectedServer,
       loading: identity !== null && serverQuery.isPending,
       error: serverQuery.error?.message ?? null,

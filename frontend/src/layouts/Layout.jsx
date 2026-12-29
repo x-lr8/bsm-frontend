@@ -46,7 +46,8 @@ const Layout = () => {
   }, []);
   const { pathname } = useLocation();
   const { user } = useAuth();
-  const { selectedServer, offlineSnapshot } = useServer();
+  const { selectedServer, selectedServerDisplayName, offlineSnapshot } =
+    useServer();
   const online = useOnline();
   const { isConnected, isFallback } = useWebSocket();
   const [group, title, description] = PAGE_INFO[pathname] || [
@@ -149,7 +150,9 @@ const Layout = () => {
               <span>{description}</span>
               {group === "Selected server" && (
                 <span className="workspace-server">
-                  {selectedServer || "No server selected"}
+                  {selectedServerDisplayName ||
+                    selectedServer ||
+                    "No server selected"}
                 </span>
               )}
             </div>

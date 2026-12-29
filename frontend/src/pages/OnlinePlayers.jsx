@@ -9,7 +9,7 @@ import { useToast } from "../contexts/ToastContext";
 import { logger } from "../utils/logger";
 import { Users, X, ArrowRightLeft, UserMinus, Ban } from "lucide-react";
 const OnlinePlayersWorkspace = () => {
-  const { selectedServer, servers } = useServer();
+  const { selectedServer, selectedServerDisplayName, servers } = useServer();
   const { addToast } = useToast();
 
   // Modals state
@@ -195,7 +195,7 @@ const OnlinePlayersWorkspace = () => {
   return (
     <div className="container">
       <div className="header">
-        <h1>Online Players: {selectedServer}</h1>
+        <h1>Online Players: {selectedServerDisplayName || selectedServer}</h1>
         <div
           className="status-text"
           style={{

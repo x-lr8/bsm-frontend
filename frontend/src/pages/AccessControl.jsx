@@ -22,13 +22,17 @@ import { useToast } from "../contexts/ToastContext";
 import { logger } from "../utils/logger";
 const AccessControl = () => {
   const { confirmAction } = useDialog();
-  const { selectedServer } = useServer();
+  const { selectedServer, selectedServerDisplayName } = useServer();
   const [activeTab, setActiveTab] = useState("allowlist");
   const resourceQuery = useResourceQuery(
     "access",
     [selectedServer, activeTab],
     { enabled: Boolean(selectedServer) },
   );
+  const knownPlayersQuery = useResourceQuery("globalPlayers", undefined, {
+    enabled: Boolean(selectedServer),
+  });
+  const knownPlayers = knownPlayersQuery.data ?? [];
   const items = resourceQuery.data ?? [];
   const loading = resourceQuery.isFetching;
 
@@ -83,6 +87,14 @@ const AccessControl = () => {
         },
       });
     }
+  };
+  const handlePlayerNameChange = (name) => {
+    setPlayerName(name);
+    const matches = knownPlayers.filter(
+      (player) =>
+        player.xuid && player.name.toLowerCase() === name.trim().toLowerCase(),
+    );
+    setPlayerXuid(matches.length === 1 ? matches[0].xuid : "");
   };
   const handleAdd = async (e) => {
     e.preventDefault();
@@ -260,7 +272,7 @@ const AccessControl = () => {
     <div className="container">
       <QueryStatus query={resourceQuery} />
       <div className="header">
-        <h1>Access Control: {selectedServer}</h1>
+        <h1>Access Control: {selectedServerDisplayName || selectedServer}</h1>
         <div
           style={{
             display: "flex",
@@ -433,7 +445,8 @@ const AccessControl = () => {
               type="text"
               className="form-input"
               value={playerName}
-              onChange={(e) => setPlayerName(e.target.value)}
+              onChange={(e) => handlePlayerNameChange(e.target.value)}
+              list="known-player-gamertags"
               required
               style={{
                 width: "100%",
@@ -447,6 +460,11 @@ const AccessControl = () => {
               }
               id="accesscontrol-field-1"
             />
+            <datalist id="known-player-gamertags">
+              {knownPlayers.map((player) => (
+                <option key={player.xuid || player.name} value={player.name} />
+              ))}
+            </datalist>
           </div>
 
           {(activeTab === "permissions" || activeTab === "bans") && (
@@ -475,7 +493,7 @@ const AccessControl = () => {
                 style={{
                   width: "100%",
                 }}
-                placeholder="Enter XUID..."
+                placeholder="Auto-filled for known gamertags, or enter manually"
                 id="accesscontrol-field-2"
               />
             </div>

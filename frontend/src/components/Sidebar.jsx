@@ -10,6 +10,8 @@ import { useServer } from "../contexts/ServerContext";
 import { useToast } from "../contexts/ToastContext";
 import { resolveAppAssetUrl } from "../utils/basePath";
 import {
+  FolderOpen,
+  Network,
   LayoutDashboard,
   Activity,
   Monitor,
@@ -41,7 +43,7 @@ import "../styles/sidebar.css";
 const Sidebar = ({ mobileOpen, setMobileOpen }) => {
   const location = useLocation();
   const { can, loading: accessLoading, error: accessError } = useAccess();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const { addToast } = useToast();
   const {
     servers,
@@ -86,6 +88,18 @@ const Sidebar = ({ mobileOpen, setMobileOpen }) => {
           label: "Application Monitor",
           icon: Activity,
         },
+        ...(user?.role === "admin" &&
+        user.server_access !== "assigned" &&
+        can("list_servers") &&
+        can("get_properties")
+          ? [
+              {
+                path: "/network-ports",
+                label: "Network & Ports",
+                icon: Network,
+              },
+            ]
+          : []),
         ...(can("install_server")
           ? [
               {
@@ -128,6 +142,12 @@ const Sidebar = ({ mobileOpen, setMobileOpen }) => {
           path: "/access-control",
           label: "Access Control",
           icon: Shield,
+          server: true,
+        },
+        {
+          path: "/files",
+          label: "File Manager",
+          icon: FolderOpen,
           server: true,
         },
         {
@@ -220,6 +240,7 @@ const Sidebar = ({ mobileOpen, setMobileOpen }) => {
     "/server-config": "get_server_settings",
     "/server-properties": "get_properties",
     "/access-control": ["get_allowlist", "get_permissions", "get_server_bans"],
+    "/files": "list_server_files",
     "/backups": "list_server_snapshots",
     "/content": "list_available_worlds",
     "/global-players": "list_players",
@@ -329,7 +350,7 @@ const Sidebar = ({ mobileOpen, setMobileOpen }) => {
                 </option>
                 {servers.map((server) => (
                   <option key={server.name} value={server.name}>
-                    {server.name}
+                    {server.display_name || server.name}
                   </option>
                 ))}
               </select>

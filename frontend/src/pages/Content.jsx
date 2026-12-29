@@ -42,7 +42,7 @@ const addonOrder = (addons) =>
   );
 const Content = () => {
   const { confirmAction } = useDialog();
-  const { selectedServer } = useServer();
+  const { selectedServer, selectedServerDisplayName } = useServer();
   const [activeTab, setActiveTab] = useState("worlds");
   const contentQuery = useResourceQuery(
     "content",
@@ -138,7 +138,9 @@ const Content = () => {
   const handleInstall = async (item) => {
     if (
       !(await confirmAction(
-        `Install ${item.name} to server ${selectedServer}? Server will restart.`,
+        activeTab === "worlds"
+          ? `Replace the ACTIVE world on ${selectedServer} with ${item.name}? This replaces its world data. For a non-overwriting import, use Properties → World settings → World import instead.`
+          : `Install ${item.name} to server ${selectedServer}? Server will restart.`,
       ))
     )
       return;
@@ -604,7 +606,7 @@ const Content = () => {
             margin: 0,
           }}
         >
-          Content Management: {selectedServer}
+          Content Management: {selectedServerDisplayName || selectedServer}
         </h1>
         <div
           style={{
@@ -679,7 +681,12 @@ const Content = () => {
       {/* Manage Addons Modal */}
       {isAddonModalOpen && (
         <Modal
-          title={<>Manage Installed Addons: {selectedServer}</>}
+          title={
+            <>
+              Manage Installed Addons:{" "}
+              {selectedServerDisplayName || selectedServer}
+            </>
+          }
           onClose={handleCloseAddonModal}
           closeDisabled={actionLoading}
           className="addon-dialog"
@@ -873,7 +880,7 @@ const Content = () => {
               <Upload size={18} />
               Upload{" "}
               {activeTab === "worlds"
-                ? "World (.mcworld)"
+                ? "World (.mcworld, .zip)"
                 : "Addon (.mcpack, .mcaddon)"}
             </h3>
             <input
@@ -890,7 +897,9 @@ const Content = () => {
                 marginTop: "calc(5px * var(--bsm-spacing-scale))",
               }}
             >
-              Uploaded files will appear in the list below.
+              Uploaded files will appear in the list below.{" "}
+              {activeTab === "worlds" &&
+                "Use Properties → World settings → World import to preview and safely import a separate world."}
             </p>
           </div>
         )}
@@ -991,7 +1000,11 @@ const Content = () => {
                                 "calc(5px * var(--bsm-spacing-scale)) calc(12px * var(--bsm-spacing-scale))",
                               fontSize: "var(--bsm-small-size)",
                             }}
-                            disabled={actionLoading}
+                            disabled={
+                              actionLoading ||
+                              (activeTab === "worlds" &&
+                                item.name.toLowerCase().endsWith(".zip"))
+                            }
                             type="button"
                           >
                             <HardDriveDownload size={14} /> Install

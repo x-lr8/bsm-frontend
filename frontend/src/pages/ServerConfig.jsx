@@ -21,7 +21,7 @@ import { useToast } from "../contexts/ToastContext";
 const EMPTY_SETTINGS = {};
 const ServerConfig = () => {
   const { confirmAction } = useDialog();
-  const { selectedServer } = useServer();
+  const { selectedServer, selectedServerDisplayName } = useServer();
   const resourceQuery = useResourceQuery("serverSettings", selectedServer);
   const draft = useEditableDraft(
     `server-settings:${selectedServer ?? ""}`,
@@ -190,7 +190,7 @@ const ServerConfig = () => {
       <QueryStatus query={resourceQuery} />
       <DraftConflictNotice draft={draft} />
       <div className="header">
-        <h1>Server Settings: {selectedServer}</h1>
+        <h1>Server Settings: {selectedServerDisplayName || selectedServer}</h1>
         <div
           style={{
             display: "flex",

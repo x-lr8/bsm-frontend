@@ -29,8 +29,10 @@ import Register from "./pages/Register";
 const ApplicationMonitor = lazy(() => import("./pages/ApplicationMonitor"));
 const Monitor = lazy(() => import("./pages/Monitor"));
 const Overview = lazy(() => import("./pages/Overview"));
+const NetworkPorts = lazy(() => import("./pages/NetworkPorts"));
 const Scheduler = lazy(() => import("./pages/Scheduler"));
 const Backups = lazy(() => import("./pages/Backups"));
+const FileManager = lazy(() => import("./pages/FileManager"));
 const ServerProperties = lazy(() => import("./pages/ServerProperties"));
 const BSMSettings = lazy(() => import("./pages/BSMSettings"));
 const Content = lazy(() => import("./pages/Content"));
@@ -126,10 +128,12 @@ const AppRoutes = () => {
       >
         <Route index element={<Overview />} />
         <Route path="application-monitor" element={<ApplicationMonitor />} />
+        <Route path="network-ports" element={<NetworkPorts />} />
         <Route path="monitor" element={<Monitor />} />
         <Route path="backups" element={<Backups />} />
         <Route path="scheduler" element={<Scheduler />} />
         <Route path="server-properties" element={<ServerProperties />} />
+        <Route path="files" element={<FileManager />} />
         <Route path="server-config" element={<ServerConfig />} />
         <Route path="access-control" element={<AccessControl />} />
         <Route path="online-players" element={<OnlinePlayers />} />

@@ -3,7 +3,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const validServer = (server) =>
   typeof server?.name === "string" &&
   server.name.length > 0 &&
-  ["status", "version"].every(
+  ["status", "version", "display_name"].every(
     (key) => server[key] == null || typeof server[key] === "string",
   ) &&
   (server.player_count == null ||
@@ -11,8 +11,11 @@ const validServer = (server) =>
 /** Explicit allowlist: never persist player identities, properties or credentials. */
 export function cacheFleet(identity, data) {
   const servers = data.servers.map(
-    ({ name, status, version, player_count }) => ({
+    ({ name, display_name, status, version, player_count }) => ({
       name,
+      ...(typeof display_name === "string" && display_name
+        ? { display_name }
+        : {}),
       status,
       version,
       player_count,

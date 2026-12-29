@@ -5,6 +5,7 @@ import { useResourceMutation } from "../app/resourceQueries";
 import { queryKeys } from "../app/queryKeys";
 import { usePreference } from "../app/usePreference";
 import "./Overview.css";
+import Modal from "../components/Modal";
 import ApplicationHealth from "../components/metrics/ApplicationHealth";
 import ApplicationMetricsSummary from "../components/metrics/ApplicationMetricsSummary";
 import { ConnectedServerCard as ServerCard } from "../components/server/ServerCard";
@@ -41,6 +42,8 @@ const Overview = () => {
   const { isConnected, reconnect } = useWebSocket();
   const navigate = useNavigate();
   const [refreshing, setRefreshing] = useState(false);
+  const [rename, setRename] = useState(null);
+  const [renaming, setRenaming] = useState(false);
   const [layout, updateLayout] = usePreference("overviewLayout", "grid");
   const [sort, setSort] = usePreference("serverSort", {
     key: "name",
@@ -194,6 +197,27 @@ const Overview = () => {
       );
     }
   });
+  const saveDisplayName = async (event) => {
+    event.preventDefault();
+    if (!rename || renaming || !can("set_server_setting", rename.serverName))
+      return;
+    setRenaming(true);
+    try {
+      await writeOperation("set_server_setting", {
+        path: { server_name: rename.serverName },
+        body: {
+          key: "custom.bsm_display_name",
+          value: rename.value.trim() || null,
+        },
+      });
+      setRename(null);
+      addToast("Server display name saved.", "success");
+    } catch (error) {
+      addToast(error.message || "Could not save display name.", "error");
+    } finally {
+      setRenaming(false);
+    }
+  };
   const unavailable = (loading || error) && servers.length === 0;
   return (
     <div className="container workspace-overview">
@@ -320,9 +344,66 @@ const Overview = () => {
               onAction={handleAction}
               onUpdate={handleUpdate}
               onCommand={handleSendCommand}
+              onRename={
+                can("set_server_setting", server.name)
+                  ? (serverName, value) => setRename({ serverName, value })
+                  : undefined
+              }
             />
           ))}
         </div>
+      )}
+      {rename && (
+        <Modal
+          title="Rename Server"
+          onClose={() => setRename(null)}
+          closeDisabled={renaming}
+        >
+          <form onSubmit={saveDisplayName}>
+            <p>
+              Original instance ID: <strong>{rename.serverName}</strong>
+            </p>
+            <p>
+              Only the display name changes. Worlds, backups, settings,
+              permissions, and the instance ID stay the same.
+            </p>
+            <div className="form-group">
+              <label className="form-label" htmlFor="server-display-name">
+                Display name
+              </label>
+              <input
+                id="server-display-name"
+                className="form-input"
+                maxLength={80}
+                placeholder={rename.serverName}
+                value={rename.value}
+                onChange={(event) =>
+                  setRename({ ...rename, value: event.target.value })
+                }
+                disabled={renaming}
+                data-autofocus
+              />
+              <p>Leave blank to restore the original name.</p>
+            </div>
+            <div className="form-actions">
+              <button
+                type="button"
+                className="action-button secondary"
+                onClick={() => setRename(null)}
+                disabled={renaming}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="action-button primary-button"
+                disabled={renaming}
+              >
+                {renaming ? "Saving..." : "Save name"}
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
     </div>
   );
