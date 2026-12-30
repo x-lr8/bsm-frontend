@@ -159,6 +159,9 @@
 
 .world-settings .network-fields .form-input {
   width: 100%;
+  height: var(--bsm-control-height);
+  min-height: var(--bsm-control-height);
+  padding-block: 0;
   box-sizing: border-box;
 }
 
@@ -253,6 +256,11 @@
 
   .world-settings .action-button,
   .world-settings .icon-button {
+    min-height: 44px;
+  }
+
+  .world-settings .network-fields .form-input {
+    height: 44px;
     min-height: 44px;
   }
 
