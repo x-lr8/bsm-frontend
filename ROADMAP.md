@@ -374,3 +374,49 @@ completed-session minutes (end-date grouping). Keep the existing native
 plugin renderer, API authorization, database and history preservation.
 Pending: matching DEV build and operator acceptance; no main/production
 promotion. Explicit export, backfill and delegated scopes remain planned.
+
+## CI/CD Performance Optimization — planned (2026-12-30)
+
+**Gate:** Complete Player Activity phase 1 final in-game regression and phase 2
+manual DEV acceptance (global view, filters, friendly labels, time display,
+combined statistics, persistence and existing functionality) before changing
+workflow implementation. Non-admin manual testing was waived by the operator;
+automated authorization tests remain mandatory. No main/production promotion.
+
+- [ ] Measure baseline wall-clock duration, runner minutes, queue time,
+  dependency installs, test stages and Docker build/publish times. Reference
+  the current Player Activity code runs: backend `2d8aeae5a2074731c9bf63fdb80de0916b240605`
+  (Build and Test 52831753217, Lint and Types 52831753684, DEV image
+  52831753236); frontend `6c5680aa3bd3149c97cad974efae8a5590e931d1`
+  (Build and Test 52831626099, Lint and Types 52831626050).
+- [ ] Add missing pip caches to DEV image test and frontend browser-test
+  jobs with dependency-file keys. Retain existing npm/pip caches and
+  cancel-superseded-run concurrency; measure cache hit/restore performance.
+- [ ] Configure persistent BuildKit layer caching isolated by DEV image
+  scope; add a narrowly scoped .dockerignore and improve Dockerfile
+  layering/cache mounts. Preserve base-image refresh, security updates,
+  pinned frontend revision, API contract verification, regression tests,
+  image smoke tests and verified SHA/rolling tags.
+- [ ] Avoid expensive push builds for proven roadmap/documentation-only
+  changes, without blocking required checks or suppressing relevant source,
+  dependency, contract, configuration, workflow or release validation.
+  Retain manual dispatch and safe release workflows.
+- [ ] Investigate artifact reuse between frontend packaging, browser
+  integration and backend Docker builds. Reuse only verified artifacts
+  from the exact immutable revision, with provenance/contract checks;
+  fail closed on mismatches. Keep tests and publication gates intact.
+- [ ] Evaluate running independent frontend jobs in parallel, browser
+  test sharding and pytest parallelism using measured bottlenecks; preserve
+  full Python/OS/browser compatibility and avoid shared-state test races.
+- [ ] Use shallow checkout only where version generation, tag validation
+  and history-dependent checks do not require full history.
+- [ ] Compare cold and warm runs and record before/after timings and
+  runner usage. Prefer existing GitHub-hosted runners; consider paid or
+  third-party runners only if measured improvements remain insufficient
+  and the operator approves.
+- [ ] Validate on DEV, including unchanged world/player data, activity
+  database, backups, existing GUI/CLI/API features, and Docker version/tag
+  verification. No permission expansion, credential exposure, schema
+  changes, production deployment or release-tag changes in this phase.
+
+This entry is planning only; no workflow or application code changes.
