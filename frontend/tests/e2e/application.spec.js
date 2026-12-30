@@ -500,8 +500,39 @@ test("administrators inspect diagnostics, compare snapshots and download a repor
     });
   });
   let calls = 0;
+  let activityCalls = 0;
   await context.route("**/api/diagnostics**", async (route) => {
     const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/activity")) {
+      activityCalls++;
+      await route.fulfill({
+        json: {
+          scope: "application",
+          events: null,
+          operations: {
+            active: [
+              {
+                operation_id: "backup",
+                sequence_id: "startup",
+                root_operation_id: "startup",
+                correlation_id: "startup",
+                name: "backup.create",
+                server_name: "alice-server",
+                purpose: "pre_start",
+                stage: "backing_up",
+                status: "running",
+                started_at: Date.now() / 1000,
+              },
+            ],
+            recent: [],
+          },
+          subscriptions: null,
+          issues: [],
+          truncated: false,
+        },
+      });
+      return;
+    }
     calls++;
     const snapshot = diagnosticsSnapshot();
     let data = snapshot;
@@ -544,9 +575,15 @@ test("administrators inspect diagnostics, compare snapshots and download a repor
     await route.fulfill({ json: data });
   });
   await login(page, "alice");
-  await page.goto("application-monitor");
+  await expect(
+    page.getByText("Pre-start backup · Capturing backup", { exact: true }),
+  ).toBeVisible();
+  expect(activityCalls).toBeGreaterThan(0);
+  // The fleet uses bounded activity, not the full diagnostics snapshot.
   expect(calls).toBe(0);
+  await page.goto("application-monitor");
   await expect(page.getByText("12.4%", { exact: true })).toBeVisible();
+  expect(calls).toBe(0);
   await page.getByRole("button", { name: "Pause updates" }).click();
   await expect(page.getByText("View paused", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Resume updates" }).click();
