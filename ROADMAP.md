@@ -203,3 +203,41 @@ pack-cleanup copies on DEV only, verify full original-world/player data
 preservation, test rejected stale/duplicate/running requests and confirm
 backup verification and Phase 3 regression coverage. No main update,
 release or production deployment until separately approved.
+
+
+## Private-server installation templates (planned, DEV)
+
+Add a first-class install wizard preset for friends and family, with a safe
+first startup rather than a post-install manual hardening checklist. Reuse
+BSM's existing properties, known-player directory, allowlist, permissions,
+server installation, task and port planning APIs; see the
+[upstream configuration guide](https://bedrock-server-manager.readthedocs.io/en/latest/features/configuration.html).
+This belongs in core plus frontend, not an optional plugin.
+
+- Default the fork's new-server GUI to Private — Friends & Family:
+  authenticated accounts (`online-mode=true`), `allow-list=true`,
+  `default-player-permission-level=member`, LAN discovery disabled,
+  autostart disabled, and no implicit operators or player-limit bypass.
+  Offer Peaceful Survival, Survival and Creative gameplay variations;
+  preserve the same access policy. Explicit opt-out to existing manual setup.
+- Show known Gamertags from the existing player directory as unchecked choices;
+  allow explicit entry of new friends using the existing validation and
+  pending identity workflow. Never automatically allow every known player.
+  Unselected accounts and empty allowlists admit no ordinary players;
+  ensure administrator-selected exceptions are explicit. Do not infer identity.
+- Review settings, chosen allowlist, operator choices (none by default),
+  and proposed unique ports before installation. Keep secrets and access
+  lists out of portable generic templates; copying access from another
+  server must be deliberate. Do not treat display names as account proof.
+- Apply and validate the template on the backend before the new server is
+  eligible to start, including the first start and autostart. Use guarded
+  stopped-state provisioning with clear failure reporting. Never apply a
+  template implicitly to an existing/overwritten installation, clone,
+  imported world, restore, or CLI/API client that did not request one.
+  Preserve existing data and back up any explicitly requested changes to
+  existing servers. No first-start window with unrestricted access.
+- Test selected and unselected friends, authenticated joins, empty allowlist,
+  failure/partial setup, unauthorized changes, server restart, existing
+  server preservation, and port conflicts on DEV. Private access reduces
+  griefing risk but does not protect against misuse by allowed players;
+  retain scheduled verified backups and deliberate permission management.
