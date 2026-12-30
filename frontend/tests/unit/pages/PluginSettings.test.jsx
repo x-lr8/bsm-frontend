@@ -178,3 +178,52 @@ it("renders schema component choices as checkboxes and enforces a nonempty selec
     ),
   );
 });
+
+it("shows readable plugin and server labels while saving internal identifiers", async () => {
+  const previous = api.get.getMockImplementation();
+  api.get.mockImplementation(async (url) => {
+    if (url === "/api/plugins")
+      return {
+        status: "success",
+        plugins: { player_activity: { enabled: true, has_settings: true } },
+      };
+    if (url === "/api/plugins/player_activity/settings")
+      return {
+        status: "success",
+        settings: { servers: [] },
+        settings_schema: {
+          type: "object",
+          properties: {
+            servers: {
+              type: "array",
+              title: "Servers",
+              items: {
+                type: "string",
+                "x-bsm-server-name": true,
+                enum: ["alpha"],
+                "x-bsm-choice-labels": { alpha: "DEV - Creative" },
+              },
+            },
+          },
+        },
+      };
+    return previous(url);
+  });
+  render(<PluginSettings />);
+  expect(
+    await screen.findByRole("tab", { name: "Player Activity" }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole("heading", { name: "Player Activity" }),
+  ).toBeInTheDocument();
+  fireEvent.click(
+    await screen.findByRole("checkbox", { name: "DEV - Creative" }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+  await waitFor(() =>
+    expect(api.put).toHaveBeenCalledWith(
+      "/api/plugins/player_activity/settings",
+      expect.objectContaining({ settings: { servers: ["alpha"] } }),
+    ),
+  );
+});

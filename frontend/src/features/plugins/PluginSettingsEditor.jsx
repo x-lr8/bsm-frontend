@@ -12,9 +12,10 @@ import PluginSettingsFields from "./PluginSettingsFields";
 import { updateSetting } from "../../utils/settings";
 import { useToast } from "../../contexts/ToastContext";
 const EMPTY = {};
-/** @param {{ name: string, scope?: "plugin" | "global" | "server", serverName?: string }} props */
+/** @param {{ name: string, displayName?: string, scope?: "plugin" | "global" | "server", serverName?: string }} props */
 export default function PluginSettingsEditor({
   name,
+  displayName = name,
   scope = "plugin",
   serverName,
 }) {
@@ -71,7 +72,7 @@ export default function PluginSettingsEditor({
         >
           <section className="settings-group">
             <div className="plugin-editor-heading">
-              <h2>{name}</h2>
+              <h2>{displayName}</h2>
               <button
                 type="button"
                 className="action-button secondary"

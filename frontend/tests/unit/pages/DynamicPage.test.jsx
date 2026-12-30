@@ -154,6 +154,67 @@ describe("DynamicPage", () => {
     vi.restoreAllMocks();
   });
 
+  it("keeps Player Activity global and applies explicit filters with local timezone", async () => {
+    const previous = api.get.getMockImplementation();
+    api.get.mockImplementation((url) => {
+      if (!url.startsWith("/player_activity/ui")) return previous(url);
+      const params = new URL(url, window.location.origin).searchParams;
+      return Promise.resolve({
+        type: "Container",
+        children: [
+          {
+            type: "Select",
+            props: {
+              id: "activity_server",
+              label: "Server",
+              value: params.get("activity_server") || "",
+              options: [
+                { value: "", label: "All servers" },
+                { value: "alpha", label: "DEV - Creative" },
+              ],
+              onChangeAction: {
+                type: "navigate",
+                dynamicParam: "activity_server",
+              },
+            },
+          },
+          {
+            type: "Text",
+            props: { content: params.get("activity_server") || "Fleet totals" },
+          },
+        ],
+      });
+    });
+    window.history.pushState(
+      {},
+      "Test",
+      "/plugin-native-view?url=/player_activity/ui&server=workspace",
+    );
+    render(<DynamicPage />);
+    expect(await screen.findByText("Fleet totals")).toBeInTheDocument();
+    const request = api.get.mock.calls.find(([url]) =>
+      url.startsWith("/player_activity/ui"),
+    )[0];
+    const params = new URL(request, window.location.origin).searchParams;
+    expect(params.has("server")).toBe(false);
+    expect(params.get("browser_timezone")).toBe(
+      Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+    );
+    fireEvent.change(screen.getByRole("combobox", { name: "Server" }), {
+      target: { value: "alpha" },
+    });
+    expect(await screen.findByText("alpha")).toBeInTheDocument();
+    expect(
+      api.get.mock.calls.some(
+        ([url]) =>
+          url.startsWith("/player_activity/ui") &&
+          new URL(url, window.location.origin).searchParams.get(
+            "activity_server",
+          ) === "alpha",
+      ),
+    ).toBe(true);
+  });
+
   it("preserves entered values when the page definition refetches", async () => {
     window.history.pushState(
       {},

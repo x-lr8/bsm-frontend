@@ -13,6 +13,10 @@ import {
 export function usePluginPage({ url, parameters, server, inline }) {
   const { user, sessionGeneration } = useAuth();
   const identity = getPreferenceIdentity(user);
+  // Player Activity is a fleet-wide plugin: its explicit filter is independent
+  // of the workspace. Include the browser's IANA timezone for local date ranges.
+  const globalPage = url?.split("?")[0] === "/player_activity/ui";
+  const pageServer = globalPage ? "" : server;
   const endpoint = useMemo(() => {
     if (!url) return null;
     let result;
@@ -25,12 +29,19 @@ export function usePluginPage({ url, parameters, server, inline }) {
       if (key !== "url" && !result.searchParams.has(key))
         result.searchParams.append(key, value);
     });
-    if (server && !result.searchParams.has("server"))
-      result.searchParams.set("server", server);
+    if (pageServer && !result.searchParams.has("server"))
+      result.searchParams.set("server", pageServer);
+    if (globalPage) {
+      result.searchParams.delete("server");
+      result.searchParams.set(
+        "browser_timezone",
+        Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+      );
+    }
     return result.pathname + result.search;
-  }, [url, parameters, server]);
+  }, [url, parameters, pageServer, globalPage]);
   const key = [
-    ...queryKeys.pluginPage(endpoint, server),
+    ...queryKeys.pluginPage(endpoint, pageServer),
     { identity, generation: sessionGeneration ?? 0 },
   ];
   const query = useQuery({

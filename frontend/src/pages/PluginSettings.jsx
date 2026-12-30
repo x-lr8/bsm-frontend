@@ -3,6 +3,15 @@ import { useResourceQuery } from "../app/resourceQueries";
 import QueryStatus from "../components/QueryStatus";
 import PluginSettingsEditor from "../features/plugins/PluginSettingsEditor";
 import { useDialog } from "../contexts/DialogContext";
+function pluginLabel(name) {
+  return name.includes("_")
+    ? name
+        .split("_")
+        .filter(Boolean)
+        .map((word) => word[0].toUpperCase() + word.slice(1))
+        .join(" ")
+    : name;
+}
 export default function PluginSettings() {
   const query = useResourceQuery("plugins");
   const plugins = (query.data ?? []).filter((plugin) => plugin.has_settings);
@@ -59,7 +68,7 @@ export default function PluginSettings() {
                   }
                 }}
               >
-                {plugin.name}
+                {pluginLabel(plugin.name)}
               </button>
             ))}
           </div>
@@ -68,7 +77,11 @@ export default function PluginSettings() {
             role="tabpanel"
             aria-labelledby={`plugin-tab-${plugins.findIndex((plugin) => plugin.name === selected)}`}
           >
-            <PluginSettingsEditor key={selected} name={selected} />
+            <PluginSettingsEditor
+              key={selected}
+              name={selected}
+              displayName={pluginLabel(selected)}
+            />
           </div>
         </>
       ) : (

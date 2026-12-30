@@ -350,3 +350,27 @@ manual session. Player Activity phase 1 manual acceptance is the next DEV
 gate (enable/configure, observe joins/disconnects, multi-server isolation,
 history persistence and permissions). Keep main and production unchanged;
 private server installation templates and other future work remain planned.
+
+
+### Player Activity phase 1 acceptance and global dashboard follow-up (DEV)
+
+Operator verified enablement/settings, observed joins and disconnects,
+reconnect totals, opt-in exclusion and per-server separation, server
+stop/restart, and plugin disable/re-enable with accumulated history and
+settings preserved. There is no non-admin account on DEV; automated tests
+cover the administrator-only page with authenticated non-admin and anonymous
+denials. Final in-game regression with the plugin enabled remains open.
+
+The operator found internal server names and workspace-dependent detail
+views confusing. Phase 2 implements an independent All Servers default,
+server/Gamertag/local-calendar date filters, combined per-account history,
+and locally formatted times via a browser IANA timezone hint. Server
+labels come from existing read-only BSM display-name settings, with stable
+IDs retained for request values, collection settings and stored history.
+The generic plugin settings checklist uses existing label metadata; tabs
+and headings render readable plugin names without changing plugin IDs.
+Tables scroll rather than splitting identifiers, and the chart displays
+completed-session minutes (end-date grouping). Keep the existing native
+plugin renderer, API authorization, database and history preservation.
+Pending: matching DEV build and operator acceptance; no main/production
+promotion. Explicit export, backfill and delegated scopes remain planned.

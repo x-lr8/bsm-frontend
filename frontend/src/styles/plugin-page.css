@@ -494,3 +494,29 @@
   background: color-mix(in srgb, var(--bsm-danger) 8%, var(--bsm-surface));
   border-color: var(--border-color);
 }
+
+/* Player Activity: horizontally scroll wide data without breaking identity labels. */
+.player-activity-dashboard .activity-table {
+  width: max-content;
+  min-width: 100%;
+  table-layout: auto;
+}
+
+.player-activity-dashboard .activity-table :is(th, td) {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.player-activity-dashboard .table-container {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.player-activity-dashboard .activity-filter {
+  min-width: min(100%, 12rem);
+}
+
+.player-activity-dashboard .activity-filter .form-input {
+  width: 100%;
+}
