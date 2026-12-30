@@ -36,6 +36,7 @@ const data = {
 };
 it("does not inspect running servers", () => {
   render(<WorldHealth server="Synthetic" data={{ ...data, running: true }} />);
+  fireEvent.click(screen.getByText("World health & player diagnostics"));
   expect(
     screen.getByRole("button", { name: "Run read-only diagnostics" }),
   ).toBeDisabled();
@@ -61,6 +62,7 @@ it("previews an inactive world without a write and clears old reports on selecti
     ],
   });
   render(<WorldHealth server="Synthetic" data={data} />);
+  fireEvent.click(screen.getByText("World health & player diagnostics"));
   fireEvent.change(screen.getByLabelText("Diagnostic world"), {
     target: { value: "Imported world" },
   });
@@ -90,6 +92,7 @@ it("shows a visible error when the server returns an unexpected report", async (
     findings: [],
   });
   render(<WorldHealth server="Synthetic" data={data} />);
+  fireEvent.click(screen.getByText("World health & player diagnostics"));
   fireEvent.click(
     screen.getByRole("button", { name: "Run read-only diagnostics" }),
   );
@@ -109,6 +112,7 @@ it("shows progress during a scan and a visible request error on failure", async 
     }),
   );
   render(<WorldHealth server="Synthetic" data={data} />);
+  fireEvent.click(screen.getByText("World health & player diagnostics"));
   fireEvent.click(
     screen.getByRole("button", { name: "Run read-only diagnostics" }),
   );
@@ -150,6 +154,7 @@ it("creates only a confirmed inactive cleanup copy of the active world", async (
   mocks.confirm.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
   const copied = vi.fn();
   render(<WorldHealth server="Synthetic" data={data} onCopied={copied} />);
+  fireEvent.click(screen.getByText("World health & player diagnostics"));
   fireEvent.click(
     screen.getByRole("button", { name: "Run read-only diagnostics" }),
   );

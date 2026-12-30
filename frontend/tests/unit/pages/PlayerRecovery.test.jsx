@@ -76,7 +76,7 @@ function open(running = false) {
       onRecovered={mocks.recovered}
     />,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Open player recovery" }));
+  fireEvent.click(screen.getByRole("button", { name: "Player data recovery" }));
 }
 it("blocks inspection while running", () => {
   open(true);

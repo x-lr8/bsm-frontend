@@ -110,24 +110,26 @@ function MissingPackCopy({ server, data, report, disabled, onCopied }) {
         </p>
       ) : (
         <>
-          <label className="form-group">
-            <span className="form-label">Pack cleanup world folder</span>
-            <input
-              className="form-input"
-              value={name}
-              maxLength={80}
-              disabled={disabled || busy}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </label>
-          <button
-            type="button"
-            className="action-button secondary"
-            disabled={disabled || busy || !valid || data.running}
-            onClick={copy}
-          >
-            Create inactive copy without missing packs
-          </button>
+          <div className="network-fields">
+            <label className="form-group">
+              <span className="form-label">Pack cleanup world folder</span>
+              <input
+                className="form-input"
+                value={name}
+                maxLength={80}
+                disabled={disabled || busy}
+                onChange={(event) => setName(event.target.value)}
+              />
+            </label>
+            <button
+              type="button"
+              className="action-button secondary"
+              disabled={disabled || busy || !valid || data.running}
+              onClick={copy}
+            >
+              Create inactive copy without missing packs
+            </button>
+          </div>
           {name && duplicate && <p role="alert">Choose a new world folder.</p>}
           {busy && <p role="status">Backing up and copying the world…</p>}
           {error && <p role="alert">{error}</p>}
@@ -172,114 +174,118 @@ export default function WorldHealth({ server, data, disabled, onCopied }) {
     }
   }
   return (
-    <section className="network-panel">
-      <h3>World health &amp; player diagnostics</h3>
-      <p className="form-help-text">
-        Inspect an active or inactive world while the server is stopped. This
-        reads a temporary copy, never repairs or changes a world, and may take
-        time or temporary disk space. Results are a point-in-time inspection,
-        not a full integrity or achievement check.
-      </p>
-      <div className="network-fields">
-        <label className="form-group">
-          <span className="form-label">Diagnostic world</span>
-          <select
-            className="form-input"
-            value={world}
-            disabled={blocked}
-            onChange={(event) => {
-              setWorld(event.target.value);
-              setReport(null);
-              setError("");
-            }}
-          >
-            {!valid && <option value={world}>{world} (unavailable)</option>}
-            {data.worlds.map((entry) => (
-              <option key={entry.name} value={entry.name}>
-                {entry.name}
-                {entry.name === data.active ? " (active)" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          type="button"
-          className="action-button secondary"
-          disabled={blocked || !valid}
-          onClick={scan}
-        >
-          {busy ? "Inspecting world…" : "Run read-only diagnostics"}
-        </button>
-      </div>
-      {data.running && <p>Stop the Minecraft server to run diagnostics.</p>}
-      {busy && (
-        <p role="status">Preparing and inspecting a private world copy…</p>
-      )}
-      {error && (
-        <p role="alert" className="message error">
-          {error}
+    <details className="world-subpanel">
+      <summary>
+        <h3>World health &amp; player diagnostics</h3>
+      </summary>
+      <div className="world-section-body">
+        <p className="form-help-text">
+          Inspect an active or inactive world while the server is stopped. This
+          reads a temporary copy, never repairs or changes a world, and may take
+          time or temporary disk space. Results are a point-in-time inspection,
+          not a full integrity or achievement check.
         </p>
-      )}
-      {report && !data.running && valid && report.world === world && (
-        <>
-          <h4>Diagnostic report: {report.world}</h4>
-          <dl>
-            <dt>World metadata</dt>
-            <dd>
-              {report.metadata === "readable" ? "Readable" : "Unavailable"}
-            </dd>
-            <dt>Database</dt>
-            <dd>
-              {report.database === "player_records_readable"
-                ? "Player records readable"
-                : "Not verified"}
-            </dd>
-            <dt>Pack references inspected</dt>
-            <dd>{report.pack_references ?? "Unknown"}</dd>
-            <dt>Recognized player records</dt>
-            <dd>{report.records.length}</dd>
-          </dl>
-          <h4>Findings</h4>
-          {report.findings.length === 0 ? (
-            <p>No issues reported by these limited checks.</p>
-          ) : (
-            <ul>
-              {report.findings.map((finding, index) => (
-                <li key={index}>
-                  <strong>
-                    {finding.severity === "warning" ? "Review" : "Info"}:
-                  </strong>{" "}
-                  {finding.message}
-                </li>
-              ))}
-            </ul>
-          )}
-          {report.omitted_findings > 0 && (
-            <p>
-              {report.omitted_findings} additional findings omitted by the
-              report limit.
-            </p>
-          )}
-          {report.missing_packs?.length > 0 && (
-            <MissingPackCopy
-              key={report.revision}
-              server={server}
-              data={data}
-              report={report}
+        <div className="network-fields">
+          <label className="form-group">
+            <span className="form-label">Diagnostic world</span>
+            <select
+              className="form-input"
+              value={world}
               disabled={blocked}
-              onCopied={onCopied}
-            />
-          )}
-          <p className="form-help-text">
-            Record references are not verified Gamertags. Empty inventories and
-            zero XP can be normal. Use Player Recovery separately only after
-            confirming identity.
+              onChange={(event) => {
+                setWorld(event.target.value);
+                setReport(null);
+                setError("");
+              }}
+            >
+              {!valid && <option value={world}>{world} (unavailable)</option>}
+              {data.worlds.map((entry) => (
+                <option key={entry.name} value={entry.name}>
+                  {entry.name}
+                  {entry.name === data.active ? " (active)" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className="action-button secondary"
+            disabled={blocked || !valid}
+            onClick={scan}
+          >
+            {busy ? "Inspecting world…" : "Run read-only diagnostics"}
+          </button>
+        </div>
+        {data.running && <p>Stop the Minecraft server to run diagnostics.</p>}
+        {busy && (
+          <p role="status">Preparing and inspecting a private world copy…</p>
+        )}
+        {error && (
+          <p role="alert" className="message error">
+            {error}
           </p>
-          {report.records.map((record) => (
-            <PlayerDetails key={record.key} record={record} />
-          ))}
-        </>
-      )}
-    </section>
+        )}
+        {report && !data.running && valid && report.world === world && (
+          <>
+            <h4>Diagnostic report: {report.world}</h4>
+            <dl>
+              <dt>World metadata</dt>
+              <dd>
+                {report.metadata === "readable" ? "Readable" : "Unavailable"}
+              </dd>
+              <dt>Database</dt>
+              <dd>
+                {report.database === "player_records_readable"
+                  ? "Player records readable"
+                  : "Not verified"}
+              </dd>
+              <dt>Pack references inspected</dt>
+              <dd>{report.pack_references ?? "Unknown"}</dd>
+              <dt>Recognized player records</dt>
+              <dd>{report.records.length}</dd>
+            </dl>
+            <h4>Findings</h4>
+            {report.findings.length === 0 ? (
+              <p>No issues reported by these limited checks.</p>
+            ) : (
+              <ul>
+                {report.findings.map((finding, index) => (
+                  <li key={index}>
+                    <strong>
+                      {finding.severity === "warning" ? "Review" : "Info"}:
+                    </strong>{" "}
+                    {finding.message}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {report.omitted_findings > 0 && (
+              <p>
+                {report.omitted_findings} additional findings omitted by the
+                report limit.
+              </p>
+            )}
+            {report.missing_packs?.length > 0 && (
+              <MissingPackCopy
+                key={report.revision}
+                server={server}
+                data={data}
+                report={report}
+                disabled={blocked}
+                onCopied={onCopied}
+              />
+            )}
+            <p className="form-help-text">
+              Record references are not verified Gamertags. Empty inventories
+              and zero XP can be normal. Use Player Recovery separately only
+              after confirming identity.
+            </p>
+            {report.records.map((record) => (
+              <PlayerDetails key={record.key} record={record} />
+            ))}
+          </>
+        )}
+      </div>
+    </details>
   );
 }

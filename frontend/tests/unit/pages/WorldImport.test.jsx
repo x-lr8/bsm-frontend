@@ -78,7 +78,7 @@ async function open(running = false) {
       />
     </QueryClientProvider>,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Open import wizard" }));
+  fireEvent.click(screen.getByRole("button", { name: "World import" }));
   await screen.findByRole("option", { name: "example.zip" });
   fireEvent.change(screen.getByLabelText("World archive"), {
     target: { value: "example.zip" },

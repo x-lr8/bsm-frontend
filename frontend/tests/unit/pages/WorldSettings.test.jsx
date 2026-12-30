@@ -39,8 +39,8 @@ vi.mock("../../../src/contexts/DialogContext", () => ({
 vi.mock("../../../src/contexts/ToastContext", () => ({
   useToast: () => ({ addToast: mocks.toast }),
 }));
-const renderPage = (blocked = false) =>
-  render(
+const renderPage = (blocked = false, expand = true) => {
+  const result = render(
     <QueryClientProvider
       client={
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -49,6 +49,9 @@ const renderPage = (blocked = false) =>
       <WorldSettings server="Synthetic" blocked={blocked} />
     </QueryClientProvider>,
   );
+  if (expand) fireEvent.click(screen.getByText("World settings"));
+  return result;
+};
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.running = false;
@@ -117,6 +120,7 @@ it("requires confirmation for new worlds and rejects duplicate names", async () 
 });
 it("writes only changed supported experiment flags and includes metadata revision", async () => {
   renderPage();
+  fireEvent.click(await screen.findByText("World experiments"));
   const flag = await screen.findByRole("checkbox", { name: "Beta APIs" });
   expect(flag).not.toBeChecked();
   expect(screen.getByText("unknown: Enabled (read-only)")).toBeVisible();
@@ -143,6 +147,7 @@ it("disables changes while running or while another properties draft is dirty", 
   mocks.running = true;
   renderPage();
   expect(await screen.findByLabelText("Choose existing world")).toBeDisabled();
+  fireEvent.click(screen.getByText("World experiments"));
   expect(screen.getByRole("checkbox", { name: "Beta APIs" })).toBeDisabled();
   cleanup();
   mocks.running = false;
@@ -325,6 +330,7 @@ it("keeps one diagnostics panel and one recovery panel through parent updates, t
   expect(
     screen.getAllByRole("heading", { name: "Player data recovery" }),
   ).toHaveLength(1);
+  fireEvent.click(screen.getByText("World health & player diagnostics"));
   fireEvent.click(
     screen.getByRole("button", { name: "Run read-only diagnostics" }),
   );
@@ -332,4 +338,30 @@ it("keeps one diagnostics panel and one recovery panel through parent updates, t
   expect(
     mocks.operation.mock.calls.filter(([id]) => id === "inspect_world_health"),
   ).toHaveLength(1);
+});
+
+it("opens world tools on demand and preserves the experiment draft across collapses", async () => {
+  renderPage(false, false);
+  const heading = screen.getByText("World settings");
+  const panel = heading.closest("details");
+  expect(panel.open).toBe(false);
+  fireEvent.click(heading);
+  expect(panel.open).toBe(true);
+  const experiments = await screen.findByText("World experiments");
+  const experimentPanel = experiments.closest("details");
+  expect(experimentPanel.open).toBe(false);
+  fireEvent.click(experiments);
+  const flag = screen.getByRole("checkbox", { name: "Beta APIs" });
+  fireEvent.click(flag);
+  expect(flag).toBeChecked();
+  fireEvent.click(experiments);
+  expect(experimentPanel.open).toBe(false);
+  fireEvent.click(heading);
+  expect(panel.open).toBe(false);
+  fireEvent.click(heading);
+  fireEvent.click(experiments);
+  expect(screen.getByRole("checkbox", { name: "Beta APIs" })).toBeChecked();
+  expect(
+    mocks.operation.mock.calls.some(([id]) => id === "change_world_settings"),
+  ).toBe(false);
 });

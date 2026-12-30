@@ -10,6 +10,13 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 import ServerProperties from "../../../src/pages/ServerProperties";
+vi.mock("../../../src/features/worlds/WorldSettings", () => ({
+  default: () => (
+    <details>
+      <summary>World settings</summary>
+    </details>
+  ),
+}));
 import * as api from "../../support/httpFixtures";
 import { BrowserRouter } from "react-router-dom";
 import { ToastProvider } from "../../../src/contexts/ToastContext";
@@ -78,6 +85,17 @@ describe("ServerProperties", () => {
   afterEach(() => {
     vi.clearAllMocks();
     queryClient.clear();
+  });
+
+  it("places the world panel after all property fields and save actions, outside the form", async () => {
+    renderWithProviders(<ServerProperties />);
+    await screen.findByDisplayValue("My Server");
+    const form = document.getElementById("server-properties-form");
+    const worlds = screen.getByText("World settings").closest("details");
+    expect(form.contains(worlds)).toBe(false);
+    expect(
+      form.compareDocumentPosition(worlds) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("loads raw properties only when the read-only viewer opens", async () => {

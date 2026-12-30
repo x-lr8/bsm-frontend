@@ -375,7 +375,7 @@ const ServerProperties = () => {
             aria-label="level-name"
           />
           <p className="form-help-text">
-            Select, create or rename through World settings above.
+            Select, create or rename through World settings below.
           </p>
         </>
       );
@@ -727,12 +727,6 @@ const ServerProperties = () => {
           to edit it; nothing is added to the file until you save.
         </p>
       )}
-      {!setupFlow && (
-        <WorldSettings
-          server={selectedServer}
-          blocked={draft.dirty || draft.conflicted || saving || loading}
-        />
-      )}
       {/* Search Bar */}
       <div
         style={{
@@ -1021,6 +1015,13 @@ const ServerProperties = () => {
             </div>
           </fieldset>
         </form>
+      )}
+
+      {!setupFlow && (
+        <WorldSettings
+          server={selectedServer}
+          blocked={draft.dirty || draft.conflicted || saving || loading}
+        />
       )}
 
       {/* Raw Content Modal */}

@@ -241,3 +241,7 @@ This belongs in core plus frontend, not an optional plugin.
   server preservation, and port conflicts on DEV. Private access reduces
   griefing risk but does not protect against misuse by allowed players;
   retain scheduled verified backups and deliberate permission management.
+
+## World settings layout refresh (DEV)
+
+Move World settings below the complete Properties form, collapsed by default with the active world visible in the summary. Independently collapse world management, trash, import, diagnostics, recovery, and experiments. Use consistent theme-aware controls, compact action rows, responsive wrapping and aligned experiment toggles. Preserve drafts when collapsing, existing status/permission/confirmation checks, and every API operation; no backend or data migration is needed. DEV acceptance pending.

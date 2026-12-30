@@ -10,7 +10,7 @@ import { getPreferenceIdentity } from "../../app/backendIdentity";
 import { useResourceMutation } from "../../app/resourceQueries";
 import { queryKeys } from "../../app/queryKeys";
 import { callOperation } from "../../api/operations";
-import "../../pages/NetworkPorts.css";
+import "./WorldSettings.css";
 import WorldImport from "./WorldImport";
 import PlayerRecovery from "./PlayerRecovery";
 import WorldHealth from "./WorldHealth";
@@ -203,215 +203,230 @@ function WorldEditor({
           Save or discard other property edits before changing worlds.
         </p>
       )}
-      <div className="table-responsive-wrapper">
-        <table className="server-table network-table">
-          <thead>
-            <tr>
-              <th>World directory</th>
-              <th>Size</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.worlds.map((world) => (
-              <tr key={world.name}>
-                <td>{world.name}</td>
-                <td>{(world.size / 1048576).toFixed(2)} MiB</td>
-                <td>{world.name === data.active ? "Active" : "Inactive"}</td>
-                <td>
-                  <button
-                    type="button"
-                    className="icon-button"
-                    aria-label={`Move ${world.name} to World Trash`}
-                    title={
-                      world.name.toLowerCase() === data.active.toLowerCase()
-                        ? "Active world is protected"
-                        : "Move to World Trash"
-                    }
-                    disabled={
-                      disabled ||
-                      !canTrash ||
-                      world.name.toLowerCase() === data.active.toLowerCase()
-                    }
-                    onClick={() => moveTrash("archive", world)}
-                  >
-                    <Trash2 size={17} />
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {(data.trash ?? []).length > 0 && (
-        <details className="network-panel">
-          <summary>World Trash ({data.trash.length})</summary>
-          <p className="form-help-text">
-            Removed worlds retain their files and disk space. Restore to the
-            world list when needed. This is not a separate backup. Permanent
-            deletion cannot be undone. File sizes are logical; snapshots may
-            retain storage.
-          </p>
-          <div className="network-actions">
-            <button
-              type="button"
-              className="action-button danger-button"
-              disabled={
-                disabled ||
-                !canPurge ||
-                trash.some(protectedTrash) ||
-                trash.length > 1000
-              }
-              onClick={() => purge("empty", trash)}
-            >
-              <Trash2 size={17} /> Empty World Trash
-            </button>
-            <span>{trashSize(trash)} of files</span>
-          </div>
+      <details className="world-subpanel" open>
+        <summary>
+          <h3>Manage worlds ({data.worlds.length})</h3>
+        </summary>
+        <div className="world-section-body">
           <div className="table-responsive-wrapper">
             <table className="server-table network-table">
               <thead>
                 <tr>
                   <th>World directory</th>
                   <th>Size</th>
+                  <th>Status</th>
                   <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {data.trash.map((world) => {
-                  const collision =
-                    world.name.toLowerCase() === data.active.toLowerCase() ||
-                    data.worlds.some(
-                      (item) =>
-                        item.name.toLowerCase() === world.name.toLowerCase(),
-                    );
-                  return (
-                    <tr key={world.archive_id}>
-                      <td>
-                        {world.name}
-                        {world.restorable === false && (
-                          <p>Incomplete world; restore unavailable.</p>
-                        )}
-                        {protectedTrash(world) && (
-                          <p>Protected from permanent deletion.</p>
-                        )}
-                        {collision && (
-                          <p>A world with this name already exists.</p>
-                        )}
-                      </td>
-                      <td>{trashSize([world])}</td>
-                      <td>
-                        <button
-                          type="button"
-                          className="icon-button"
-                          aria-label={`Restore ${world.name}`}
-                          title="Restore as inactive"
-                          disabled={
-                            disabled ||
-                            !canTrash ||
-                            collision ||
-                            world.restorable === false
-                          }
-                          onClick={() => moveTrash("restore", world)}
-                        >
-                          <RotateCcw size={17} />
-                        </button>
-                        <button
-                          type="button"
-                          className="icon-button danger-button"
-                          aria-label={`Permanently delete ${world.name}`}
-                          title="Permanently delete"
-                          disabled={
-                            disabled || !canPurge || protectedTrash(world)
-                          }
-                          onClick={() => purge("delete", [world])}
-                        >
-                          <Trash2 size={17} />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
+                {data.worlds.map((world) => (
+                  <tr key={world.name}>
+                    <td>{world.name}</td>
+                    <td>{(world.size / 1048576).toFixed(2)} MiB</td>
+                    <td>
+                      {world.name === data.active ? "Active" : "Inactive"}
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="icon-button"
+                        aria-label={`Move ${world.name} to World Trash`}
+                        title={
+                          world.name.toLowerCase() === data.active.toLowerCase()
+                            ? "Active world is protected"
+                            : "Move to World Trash"
+                        }
+                        disabled={
+                          disabled ||
+                          !canTrash ||
+                          world.name.toLowerCase() === data.active.toLowerCase()
+                        }
+                        onClick={() => moveTrash("archive", world)}
+                      >
+                        <Trash2 size={17} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
+          <div className="network-fields">
+            <label className="form-group">
+              <span className="form-label">Choose existing world</span>
+              <select
+                className="form-input"
+                value={selection}
+                disabled={disabled}
+                onChange={(event) => setSelection(event.target.value)}
+              >
+                <option value="">Select a world</option>
+                {data.worlds
+                  .filter((world) => world.name !== data.active)
+                  .map((world) => (
+                    <option key={world.name} value={world.name}>
+                      {world.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              className="action-button secondary"
+              disabled={disabled || !selection}
+              onClick={() =>
+                change(
+                  "select",
+                  selection,
+                  "Switch to the selected existing world? Your current world folder will remain intact.",
+                )
+              }
+            >
+              Select existing world
+            </button>
+          </div>
+          <div className="network-fields">
+            <label className="form-group">
+              <span className="form-label">New world folder name</span>
+              <input
+                className="form-input"
+                value={name}
+                disabled={disabled}
+                maxLength={80}
+                onChange={(event) => setName(event.target.value)}
+              />
+            </label>
+            <button
+              type="button"
+              className="action-button secondary"
+              disabled={disabled || !validName}
+              onClick={() =>
+                change(
+                  "create",
+                  name,
+                  "Create a NEW empty world at next startup? This does not rename or move your current world.",
+                )
+              }
+            >
+              Create new world
+            </button>
+            <button
+              type="button"
+              className="action-button secondary"
+              disabled={disabled || !validName || !validActive}
+              onClick={() =>
+                change(
+                  "rename",
+                  name,
+                  "Copy the active world to the new folder and select it? This retains the original folder as a recovery copy and requires additional disk space.",
+                )
+              }
+            >
+              Safe rename (copy &amp; switch)
+            </button>
+          </div>
+        </div>
+      </details>
+      {(data.trash ?? []).length > 0 && (
+        <details className="world-subpanel">
+          <summary>
+            <h3>World Trash ({data.trash.length})</h3>
+          </summary>
+          <div className="world-section-body">
+            <p className="form-help-text">
+              Removed worlds retain their files and disk space. Restore to the
+              world list when needed. This is not a separate backup. Permanent
+              deletion cannot be undone. File sizes are logical; snapshots may
+              retain storage.
+            </p>
+            <div className="network-actions">
+              <button
+                type="button"
+                className="action-button danger-button"
+                disabled={
+                  disabled ||
+                  !canPurge ||
+                  trash.some(protectedTrash) ||
+                  trash.length > 1000
+                }
+                onClick={() => purge("empty", trash)}
+              >
+                <Trash2 size={17} /> Empty World Trash
+              </button>
+              <span>{trashSize(trash)} of files</span>
+            </div>
+            <div className="table-responsive-wrapper">
+              <table className="server-table network-table">
+                <thead>
+                  <tr>
+                    <th>World directory</th>
+                    <th>Size</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.trash.map((world) => {
+                    const collision =
+                      world.name.toLowerCase() === data.active.toLowerCase() ||
+                      data.worlds.some(
+                        (item) =>
+                          item.name.toLowerCase() === world.name.toLowerCase(),
+                      );
+                    return (
+                      <tr key={world.archive_id}>
+                        <td>
+                          {world.name}
+                          {world.restorable === false && (
+                            <p>Incomplete world; restore unavailable.</p>
+                          )}
+                          {protectedTrash(world) && (
+                            <p>Protected from permanent deletion.</p>
+                          )}
+                          {collision && (
+                            <p>A world with this name already exists.</p>
+                          )}
+                        </td>
+                        <td>{trashSize([world])}</td>
+                        <td>
+                          <div className="world-row-actions">
+                            <button
+                              type="button"
+                              className="icon-button"
+                              aria-label={`Restore ${world.name}`}
+                              title="Restore as inactive"
+                              disabled={
+                                disabled ||
+                                !canTrash ||
+                                collision ||
+                                world.restorable === false
+                              }
+                              onClick={() => moveTrash("restore", world)}
+                            >
+                              <RotateCcw size={17} />
+                            </button>
+                            <button
+                              type="button"
+                              className="icon-button danger-button"
+                              aria-label={`Permanently delete ${world.name}`}
+                              title="Permanently delete"
+                              disabled={
+                                disabled || !canPurge || protectedTrash(world)
+                              }
+                              onClick={() => purge("delete", [world])}
+                            >
+                              <Trash2 size={17} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </details>
       )}
-      <div className="network-fields">
-        <label className="form-group">
-          <span className="form-label">Choose existing world</span>
-          <select
-            className="form-input"
-            value={selection}
-            disabled={disabled}
-            onChange={(event) => setSelection(event.target.value)}
-          >
-            <option value="">Select a world</option>
-            {data.worlds
-              .filter((world) => world.name !== data.active)
-              .map((world) => (
-                <option key={world.name} value={world.name}>
-                  {world.name}
-                </option>
-              ))}
-          </select>
-        </label>
-        <button
-          type="button"
-          className="action-button secondary"
-          disabled={disabled || !selection}
-          onClick={() =>
-            change(
-              "select",
-              selection,
-              "Switch to the selected existing world? Your current world folder will remain intact.",
-            )
-          }
-        >
-          Select existing world
-        </button>
-      </div>
-      <div className="network-fields">
-        <label className="form-group">
-          <span className="form-label">New world folder name</span>
-          <input
-            className="form-input"
-            value={name}
-            disabled={disabled}
-            maxLength={80}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </label>
-        <button
-          type="button"
-          className="action-button secondary"
-          disabled={disabled || !validName}
-          onClick={() =>
-            change(
-              "create",
-              name,
-              "Create a NEW empty world at next startup? This does not rename or move your current world.",
-            )
-          }
-        >
-          Create new world
-        </button>
-        <button
-          type="button"
-          className="action-button secondary"
-          disabled={disabled || !validName || !validActive}
-          onClick={() =>
-            change(
-              "rename",
-              name,
-              "Copy the active world to the new folder and select it? This retains the original folder as a recovery copy and requires additional disk space.",
-            )
-          }
-        >
-          Safe rename (copy &amp; switch)
-        </button>
-      </div>
       <WorldImport
         server={server}
         data={data}
@@ -436,74 +451,88 @@ function WorldEditor({
         disabled={disabled || !validActive}
         onRecovered={() => query.refetch()}
       />
-      <h3>World experiments</h3>
-      <p className="form-help-text">
-        Experiments can permanently change world compatibility and achievement
-        eligibility. Turning a feature off may not undo its effects. Only the
-        selected world is edited; unsupported flags are preserved.
-      </p>
-      {data.experiment_error && <p role="alert">{data.experiment_error}</p>}
-      {data.experiments ? (
-        <>
-          <div className="network-fields">
-            {Object.entries(data.experiments.supported).map(([key, label]) => (
-              <label className="form-group" key={key}>
-                <span className="form-label">{label}</span>
-                <input
-                  type="checkbox"
-                  disabled={disabled}
-                  checked={flags[key] ?? data.experiments.flags[key] ?? false}
-                  onChange={(event) =>
-                    setFlags((prev) => ({
-                      ...prev,
-                      [key]: event.target.checked,
-                    }))
-                  }
-                />
-              </label>
-            ))}
-          </div>
-          <p>
-            Experiment history:{" "}
-            {data.experiments.flags.experiments_ever_used
-              ? "Previously enabled"
-              : "No recorded experimental use"}
+      <details className="world-subpanel">
+        <summary>
+          <h3>World experiments</h3>
+          {Object.keys(changes).length > 0 && (
+            <span className="world-draft-indicator">Unsaved changes</span>
+          )}
+        </summary>
+        <div className="world-section-body">
+          <p className="form-help-text">
+            Experiments can permanently change world compatibility and
+            achievement eligibility. Turning a feature off may not undo its
+            effects. Only the selected world is edited; unsupported flags are
+            preserved.
           </p>
-          {Object.entries(data.experiments.flags)
-            .filter(
-              ([key]) =>
-                !(key in data.experiments.supported) &&
-                ![
-                  "experiments_ever_used",
-                  "saved_with_toggled_experiments",
-                ].includes(key),
-            )
-            .map(([key, value]) => (
-              <p key={key}>
-                {key}: {value ? "Enabled" : "Disabled"} (read-only)
+          {data.experiment_error && <p role="alert">{data.experiment_error}</p>}
+          {data.experiments ? (
+            <>
+              <div className="world-experiment-grid">
+                {Object.entries(data.experiments.supported).map(
+                  ([key, label]) => (
+                    <label className="form-group" key={key}>
+                      <span className="form-label">{label}</span>
+                      <input
+                        type="checkbox"
+                        disabled={disabled}
+                        checked={
+                          flags[key] ?? data.experiments.flags[key] ?? false
+                        }
+                        onChange={(event) =>
+                          setFlags((prev) => ({
+                            ...prev,
+                            [key]: event.target.checked,
+                          }))
+                        }
+                      />
+                    </label>
+                  ),
+                )}
+              </div>
+              <p>
+                Experiment history:{" "}
+                {data.experiments.flags.experiments_ever_used
+                  ? "Previously enabled"
+                  : "No recorded experimental use"}
               </p>
-            ))}
-          <button
-            type="button"
-            className="action-button primary"
-            disabled={disabled || !Object.keys(changes).length}
-            onClick={() =>
-              change(
-                "experiments",
-                data.active,
-                "Apply the experimental feature changes to this world? Compatibility and achievements may be affected.",
-              )
-            }
-          >
-            Save experiments
-          </button>
-        </>
-      ) : (
-        <p>
-          Experiment settings are available when a valid world is selected and
-          its server is stopped.
-        </p>
-      )}
+              {Object.entries(data.experiments.flags)
+                .filter(
+                  ([key]) =>
+                    !(key in data.experiments.supported) &&
+                    ![
+                      "experiments_ever_used",
+                      "saved_with_toggled_experiments",
+                    ].includes(key),
+                )
+                .map(([key, value]) => (
+                  <p key={key}>
+                    {key}: {value ? "Enabled" : "Disabled"} (read-only)
+                  </p>
+                ))}
+              <button
+                type="button"
+                className="action-button primary"
+                disabled={disabled || !Object.keys(changes).length}
+                onClick={() =>
+                  change(
+                    "experiments",
+                    data.active,
+                    "Apply the experimental feature changes to this world? Compatibility and achievements may be affected.",
+                  )
+                }
+              >
+                Save experiments
+              </button>
+            </>
+          ) : (
+            <p>
+              Experiment settings are available when a valid world is selected
+              and its server is stopped.
+            </p>
+          )}
+        </div>
+      </details>
       {busy && <p role="status">Applying world settings…</p>}
       {error && (
         <p role="alert" className="message error">
@@ -541,45 +570,54 @@ export default function WorldSettings({ server, blocked }) {
     typeof query.data.active === "string" &&
     Array.isArray(query.data.worlds);
   return (
-    <section className="network-panel">
-      <div className="network-heading">
+    <details className="world-settings" key={server}>
+      <summary>
         <h2>World settings</h2>
-        <button
-          type="button"
-          className="action-button secondary"
-          disabled={query.isFetching}
-          onClick={() => query.refetch()}
-        >
-          Refresh worlds
-        </button>
+        {validData && (
+          <span className="world-summary-active">
+            Active: {query.data.active}
+          </span>
+        )}
+      </summary>
+      <div className="world-section-body">
+        <div className="world-toolbar">
+          <button
+            type="button"
+            className="action-button secondary"
+            disabled={query.isFetching}
+            onClick={() => query.refetch()}
+          >
+            Refresh worlds
+          </button>
+        </div>
+        <p className="form-help-text">
+          Server name is just the advertised name. Level name selects a world
+          folder. Use these controls instead of editing level-name directly.
+        </p>
+        {(query.isError || (query.data && !validData)) && (
+          <p role="alert">Could not read world settings. Refresh to retry.</p>
+        )}
+        {query.isPending && <p role="status">Loading worlds…</p>}
+        {validData && (
+          <WorldEditor
+            key={
+              server +
+              ":" +
+              query.data.active +
+              ":" +
+              query.data.experiments?.revision
+            }
+            server={server}
+            data={query.data}
+            query={query}
+            blocked={blocked}
+            canWrite={can("change_world_settings", server)}
+            canTrash={can("change_world_trash", server)}
+            canPurge={can("purge_world_trash", server)}
+            canHealth={can("inspect_world_health", server)}
+          />
+        )}
       </div>
-      <p className="form-help-text">
-        Server name is just the advertised name. Level name selects a world
-        folder. Use these controls instead of editing level-name directly.
-      </p>
-      {(query.isError || (query.data && !validData)) && (
-        <p role="alert">Could not read world settings. Refresh to retry.</p>
-      )}
-      {query.isPending && <p role="status">Loading worlds…</p>}
-      {validData && (
-        <WorldEditor
-          key={
-            server +
-            ":" +
-            query.data.active +
-            ":" +
-            query.data.experiments?.revision
-          }
-          server={server}
-          data={query.data}
-          query={query}
-          blocked={blocked}
-          canWrite={can("change_world_settings", server)}
-          canTrash={can("change_world_trash", server)}
-          canPurge={can("purge_world_trash", server)}
-          canHealth={can("inspect_world_health", server)}
-        />
-      )}
-    </section>
+    </details>
   );
 }

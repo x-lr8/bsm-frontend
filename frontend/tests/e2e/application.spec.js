@@ -1114,3 +1114,92 @@ test("custom theme palettes are visible instead of the striped fallback", async 
     "rgba(0, 0, 0, 0)",
   );
 });
+
+test("world tools follow properties and independently collapse without stretching buttons", async ({
+  context,
+  page,
+}, testInfo) => {
+  const state = await backend(context);
+  await context.route("**/api/server/*/world/settings", async (route) => {
+    await route.fulfill({
+      json: {
+        active: "Main world",
+        running: false,
+        worlds: [
+          { name: "Main world", size: 2097152 },
+          { name: "Imported example", size: 1048576 },
+        ],
+        trash: [],
+        experiments: {
+          revision: "a".repeat(64),
+          supported: { gametest: "Beta APIs" },
+          flags: { gametest: false },
+        },
+      },
+    });
+  });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await login(page, "layout-admin");
+  await page
+    .getByRole("button", { name: "More options for layout-admin-server" })
+    .click();
+  await page.getByRole("button", { name: "Properties", exact: true }).click();
+  const panel = page.locator("details.world-settings");
+  const header = panel.locator(":scope > summary");
+  await expect(header).toContainText("Active: Main world");
+  await expect(panel).not.toHaveAttribute("open");
+  await expect(page.getByLabel("Choose existing world")).not.toBeVisible();
+  expect(
+    await panel.evaluate((element) => {
+      const form = document.getElementById("server-properties-form");
+      return (
+        Boolean(
+          form.compareDocumentPosition(element) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        ) && !form.contains(element)
+      );
+    }),
+  ).toBe(true);
+  await header.click();
+  const select = page.getByLabel("Choose existing world");
+  const button = page.getByRole("button", { name: "Select existing world" });
+  await expect(select).toBeVisible();
+  await expect(button).toBeDisabled();
+  const [inputBounds, buttonBounds] = await Promise.all([
+    select.boundingBox(),
+    button.boundingBox(),
+  ]);
+  expect(Math.abs(inputBounds.height - buttonBounds.height)).toBeLessThan(3);
+  expect(
+    Math.abs(
+      inputBounds.y + inputBounds.height - buttonBounds.y - buttonBounds.height,
+    ),
+  ).toBeLessThan(3);
+  const experiments = panel
+    .locator("summary")
+    .filter({ hasText: "World experiments" });
+  await experiments.click();
+  await page.getByRole("checkbox", { name: "Beta APIs" }).check();
+  await experiments.click();
+  await header.click();
+  await header.click();
+  await experiments.click();
+  await expect(page.getByRole("checkbox", { name: "Beta APIs" })).toBeChecked();
+  await expect(
+    panel
+      .locator("summary")
+      .filter({ hasText: "World health & player diagnostics" }),
+  ).toBeVisible();
+  await header.scrollIntoViewIfNeeded();
+  await page.screenshot({
+    path: testInfo.outputPath("world-tools-desktop.png"),
+  });
+  await page.setViewportSize({ width: 480, height: 900 });
+  await expect(select).toBeVisible();
+  expect(
+    await panel.evaluate(
+      (element) => element.scrollWidth <= element.clientWidth + 1,
+    ),
+  ).toBe(true);
+  expect(state.writes).toEqual([]);
+});

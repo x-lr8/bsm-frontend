@@ -1,0 +1,275 @@
+/* Scoped to the Properties world tools; the fleet Network & Ports layout is unchanged. */
+.world-settings {
+  margin-top: var(--bsm-card-padding);
+  min-width: 0;
+}
+
+.world-settings,
+.world-subpanel {
+  border: 1px solid var(--border-color);
+  border-radius: var(--bsm-radius-md);
+  background: var(--container-background-color);
+  min-width: 0;
+}
+
+.world-settings > summary,
+.world-subpanel > summary,
+.world-disclosure-toggle {
+  display: flex;
+  align-items: center;
+  gap: calc(12px * var(--bsm-spacing-scale));
+  min-height: var(--bsm-control-height);
+  padding: calc(12px * var(--bsm-spacing-scale))
+    calc(16px * var(--bsm-spacing-scale));
+  background: var(--bsm-surface-raised);
+  color: var(--text-color);
+  cursor: pointer;
+  border-radius: var(--bsm-radius-md);
+  list-style: none;
+  box-sizing: border-box;
+}
+
+.world-settings > summary::-webkit-details-marker,
+.world-subpanel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.world-settings > summary h2,
+.world-subpanel > summary h3,
+.world-disclosure-heading {
+  margin: 0;
+  font-size: inherit;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.world-settings > summary h2 {
+  flex: 1;
+  font-size: calc(16px * var(--bsm-type-scale));
+}
+
+.world-subpanel > summary h3,
+.world-disclosure-toggle > span:first-child {
+  flex: 1;
+}
+
+.world-settings > summary::after,
+.world-subpanel > summary::after,
+.world-chevron {
+  content: "";
+  display: block;
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  margin: 0 3px 4px 3px;
+}
+
+.world-settings[open] > summary::after,
+.world-subpanel[open] > summary::after,
+.world-disclosure-toggle[aria-expanded="true"] .world-chevron {
+  transform: rotate(225deg);
+  margin-bottom: 0;
+}
+
+.world-settings > summary:focus-visible,
+.world-subpanel > summary:focus-visible,
+.world-disclosure-toggle:focus-visible {
+  outline: 2px solid var(--bsm-accent);
+  outline-offset: -3px;
+}
+
+.world-settings[open] > summary,
+.world-subpanel[open] > summary,
+.world-disclosure-toggle[aria-expanded="true"] {
+  border-bottom: 1px solid var(--border-color);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.world-disclosure-toggle {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+
+.world-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12px * var(--bsm-spacing-scale));
+  padding: calc(16px * var(--bsm-spacing-scale));
+  min-width: 0;
+}
+
+.world-section-body > p,
+.world-section-body > h4,
+.world-section-body > dl,
+.world-section-body > ul {
+  margin-block: 0;
+}
+
+.world-summary-active,
+.world-draft-indicator {
+  color: var(--text-color-secondary);
+  font-size: var(--bsm-small-size);
+  overflow-wrap: anywhere;
+}
+
+.world-draft-indicator {
+  color: var(--bsm-warning);
+}
+
+.world-toolbar,
+.world-settings .network-actions,
+.world-row-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(8px * var(--bsm-spacing-scale));
+}
+
+.world-toolbar {
+  justify-content: flex-end;
+}
+
+.world-settings .network-actions {
+  margin: 0;
+}
+
+.world-row-actions {
+  flex-wrap: nowrap;
+}
+
+.world-settings .network-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: calc(10px * var(--bsm-spacing-scale));
+}
+
+.world-settings .network-fields > .form-group {
+  flex: 1 1 220px;
+  min-width: 0;
+  margin: 0;
+}
+
+.world-settings .network-fields .form-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.world-settings .action-button {
+  align-self: flex-start;
+  flex: 0 0 auto;
+  width: auto;
+  min-height: var(--bsm-control-height);
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.world-settings .network-fields > .action-button {
+  align-self: flex-end;
+}
+
+.world-settings .icon-button {
+  height: var(--bsm-control-height);
+  min-height: var(--bsm-control-height);
+  width: var(--bsm-control-height);
+  box-sizing: border-box;
+}
+
+.world-settings .network-panel {
+  padding: calc(14px * var(--bsm-spacing-scale));
+  border: 1px solid var(--border-color);
+  border-radius: var(--bsm-radius-md);
+  min-width: 0;
+}
+
+.world-settings .network-table td {
+  vertical-align: middle;
+  padding-block: calc(8px * var(--bsm-spacing-scale));
+}
+
+.world-settings .network-table th:last-child,
+.world-settings .network-table td:last-child {
+  width: 1%;
+}
+
+.world-experiment-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: calc(10px * var(--bsm-spacing-scale));
+}
+
+.world-experiment-grid > .form-group {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: calc(10px * var(--bsm-spacing-scale));
+  border: 1px solid var(--border-color);
+  border-radius: var(--bsm-radius-md);
+}
+
+.world-experiment-grid .form-label {
+  margin: 0;
+}
+
+.world-experiment-grid input {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.world-settings dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 8px 16px;
+  overflow-wrap: anywhere;
+}
+
+.world-settings dt {
+  font-weight: 600;
+  color: var(--text-color-secondary);
+}
+
+.world-settings dd {
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  .world-settings > summary,
+  .world-subpanel > summary,
+  .world-disclosure-toggle {
+    flex-wrap: wrap;
+  }
+
+  .world-settings .action-button,
+  .world-settings .icon-button {
+    min-height: 44px;
+  }
+
+  .world-settings .icon-button {
+    height: 44px;
+    width: 44px;
+  }
+
+  .world-summary-active {
+    max-width: 50%;
+  }
+
+  .world-settings .network-fields > .form-group {
+    flex-basis: 100%;
+  }
+
+  .world-settings .network-fields > .action-button {
+    flex: 1 1 auto;
+  }
+}

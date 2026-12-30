@@ -120,23 +120,27 @@ export default function WorldImport({ server, data, disabled, onImported }) {
   }
 
   return (
-    <>
-      <h3>World import</h3>
-      <p className="form-help-text">
-        Upload a .mcworld or Bedrock .zip archive in Content Management, then
-        preview it here. Imports create a separate inactive world; player data
-        is copied unchanged.
-      </p>
-      <button
-        type="button"
-        className="action-button secondary"
-        disabled={!online || busy}
-        onClick={() => setOpen(!open)}
-      >
-        {open ? "Close import wizard" : "Open import wizard"}
-      </button>
+    <section className="world-subpanel">
+      <h3 className="world-disclosure-heading">
+        <button
+          type="button"
+          className="world-disclosure-toggle"
+          aria-expanded={open}
+          disabled={!online || busy}
+          onClick={() => setOpen(!open)}
+        >
+          <span>World import</span>
+          <span className="world-chevron" aria-hidden="true" />
+        </button>
+      </h3>
       {open && (
-        <>
+        <div className="world-section-body">
+          <p className="form-help-text">
+            Upload a .mcworld or Bedrock .zip archive in Content Management,
+            then preview it here. Imports create a separate inactive world;
+            player data is copied unchanged.
+          </p>
+
           <div className="network-fields">
             <label className="form-group">
               <span className="form-label">World archive</span>
@@ -268,8 +272,8 @@ export default function WorldImport({ server, data, disabled, onImported }) {
               {error}
             </p>
           )}
-        </>
+        </div>
       )}
-    </>
+    </section>
   );
 }

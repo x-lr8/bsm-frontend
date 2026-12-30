@@ -136,24 +136,28 @@ export default function PlayerRecovery({
   }
 
   return (
-    <>
-      <h3>Player data recovery</h3>
-      <p className="form-help-text">
-        Recover a local-world player's inventory, equipment, XP and position
-        into an existing linked multiplayer player in a new inactive copy of the
-        active world. No automatic account matching or changes to the original
-        world.
-      </p>
-      <button
-        type="button"
-        className="action-button secondary"
-        disabled={busy || !online}
-        onClick={() => setOpen(!open)}
-      >
-        {open ? "Close player recovery" : "Open player recovery"}
-      </button>
+    <section className="world-subpanel">
+      <h3 className="world-disclosure-heading">
+        <button
+          type="button"
+          className="world-disclosure-toggle"
+          aria-expanded={open}
+          disabled={busy || !online}
+          onClick={() => setOpen(!open)}
+        >
+          <span>Player data recovery</span>
+          <span className="world-chevron" aria-hidden="true" />
+        </button>
+      </h3>
       {open && (
-        <>
+        <div className="world-section-body">
+          <p className="form-help-text">
+            Recover a local-world player's inventory, equipment, XP and position
+            into an existing linked multiplayer player in a new inactive copy of
+            the active world. No automatic account matching or changes to the
+            original world.
+          </p>
+
           {data.running && (
             <p>
               Stop the Minecraft server before inspecting or recovering players.
@@ -271,8 +275,8 @@ export default function PlayerRecovery({
               {error}
             </p>
           )}
-        </>
+        </div>
       )}
-    </>
+    </section>
   );
 }
