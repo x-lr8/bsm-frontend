@@ -148,7 +148,7 @@ Validated the paired Phase 2 frontend and backend `c64e8f3f1820563fe16f69f93778b
 
 Reuse the existing authorized fleet snapshot and global player directory. Add case-insensitive Gamertag/XUID/pending directory search and read-only per-server current player presence, a filter and explicit refresh. Suppress offline/cached or unavailable player presence rather than asserting zero players. All add/delete/scan/access and per-server player actions remain unchanged. No session history or identity inference.
 
-World Health and Player Recovery share a player inspector: recorded item slots (unknown when absent/unsupported), hotbar labels, separate inventory/armor/ender chest groups, named dimensions, rounded health, and copyable displayed coordinates. The matching backend contract adds only an optional nullable recorded slot. Existing protected explicit inactive-copy recovery remains unchanged. Keep historical Player Activity a future opt-in plugin; broader comparison/export and recovery enhancements remain planned, not implemented. DEV acceptance pending; do not promote main or production.
+World Health and Player Recovery share a player inspector: recorded item slots (unknown when absent/unsupported), hotbar labels, separate inventory/armor/ender chest groups, named dimensions, rounded health, and copyable displayed coordinates. The matching backend contract adds only an optional nullable recorded slot. Existing protected explicit inactive-copy recovery remains unchanged. Historical Player Activity is a separate opt-in plugin (phase 1 implemented on DEV); broader comparison/export and recovery enhancements remain planned, not implemented. DEV feature acceptance completed; see the dated acceptance record below. Do not promote main or production.
 
 ## Production acceptance and post-release migration improvements (DEV)
 
@@ -244,7 +244,7 @@ This belongs in core plus frontend, not an optional plugin.
 
 ## World settings layout refresh (DEV)
 
-Move World settings below the complete Properties form, collapsed by default with the active world visible in the summary. Independently collapse world management, trash, import, diagnostics, recovery, and experiments. Use consistent theme-aware controls, compact action rows, responsive wrapping and aligned experiment toggles. Preserve drafts when collapsing, existing status/permission/confirmation checks, and every API operation; no backend or data migration is needed. DEV acceptance pending.
+Move World settings below the complete Properties form, collapsed by default with the active world visible in the summary. Independently collapse world management, trash, import, diagnostics, recovery, and experiments. Use consistent theme-aware controls, compact action rows, responsive wrapping and aligned experiment toggles. Preserve drafts when collapsing, existing status/permission/confirmation checks, and every API operation; no backend or data migration is needed. DEV layout acceptance completed; see the dated acceptance record below.
 
 
 ## Player Activity & Playtime (planned DEV feature)
@@ -317,6 +317,36 @@ every 30 seconds. Retention defaults to 90 days and servers must be explicitly
 selected in plugin settings. Collection begins with observed joins after
 enablement; local timezone, interactive player/date filters, historical log
 backfill, CSV export, delegated access, lifecycle-event timeline and explicit
-history management remain future phases. DEV manual acceptance remains open
-alongside custom.7 phase 3 and World Settings/import layout changes; no main
+history management remain future phases. Player Activity DEV manual acceptance remains open;
+Custom.7 Phase 3 and World Settings/import feature acceptance is complete. No main
 or production promotion.
+
+
+## Custom.7 Phase 3 — DEV acceptance completed (2026-12-30)
+
+Operator verified on backend `1e3cab5de38caea86287b788edfd0031332018a3`
+(version `4.1.1+dev.1e3cab5de38c`) with the existing pinned frontend
+`03e65a3156a140aeeb7748de977617f2d2b6be61`. All five corresponding
+backend/frontend workflows completed successfully.
+
+- Passed: collapsed World Settings layout and independent subpanels; global
+  player directory filtering and correct observed fleet presence.
+- Passed: read-only inventory/slot and player diagnostics on both DEV servers.
+- Passed: settings-only and settings-plus-active-world backup creation and
+  verification; world import completed and duplicate-name protection worked.
+- Passed: archive preview and offline diagnostics detected both unavailable
+  pack references. Cleanup created a separate inactive world and verified
+  safety backup; the original retained both references, the cleaned copy had
+  none, and existing player data remained unchanged before startup.
+- Passed: controlled imported-player recovery into a new inactive copy;
+  verified backup, diagnostic comparison and in-game inventory/XP restoration
+  with other player data preserved.
+- Passed: final operator regression and cleanup; both original DEV servers
+  running, gameplay working and final backups verified. No production changes.
+
+Phase 3 manual feature acceptance is complete. This is not a claim that an
+actual timeout, stale concurrent request or crash was reproduced in the
+manual session. Player Activity phase 1 manual acceptance is the next DEV
+gate (enable/configure, observe joins/disconnects, multi-server isolation,
+history persistence and permissions). Keep main and production unchanged;
+private server installation templates and other future work remain planned.
