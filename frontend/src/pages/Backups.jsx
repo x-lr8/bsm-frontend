@@ -30,6 +30,12 @@ import { useDialog } from "../contexts/DialogContext";
 import { useServer } from "../contexts/ServerContext";
 import { useToast } from "../contexts/ToastContext";
 import { useAuth } from "../contexts/AuthContext";
+import { readFleet } from "../features/network/networkFleetApi";
+import { readPlan } from "../features/network/networkPlanApi";
+import {
+  copyPortSuggestion,
+  copyInputIssue,
+} from "../features/network/copyPlanning";
 
 const labels = {
   server_directory: "Full server directory",
@@ -86,7 +92,7 @@ function ServerBackups({ prepared, onPrepared }) {
     setSelectedServer,
     refreshServers,
   } = useServer();
-  const { sessionGeneration } = useAuth();
+  const { sessionGeneration, user } = useAuth();
   const { can } = useAccess();
   const { confirmAction } = useDialog();
   const { addToast } = useToast();
@@ -105,6 +111,15 @@ function ServerBackups({ prepared, onPrepared }) {
   const [copyVersion, setCopyVersion] = useState("LATEST");
   const [port, setPort] = useState(19134);
   const [portv6, setPortv6] = useState(19135);
+  const [copyChecking, setCopyChecking] = useState(false);
+  const [copyNote, setCopyNote] = useState("");
+  const [copyPlanError, setCopyPlanError] = useState("");
+  const canSuggestCopyPorts =
+    user?.role === "admin" &&
+    user.server_access !== "assigned" &&
+    can("list_servers") &&
+    can("get_properties") &&
+    can("get_settings");
   const [transferring, setTransferring] = useState(false);
   const [transferMessage, setTransferMessage] = useState("");
   const [legacyExpanded, setLegacyExpanded] = useState(false);
@@ -132,6 +147,7 @@ function ServerBackups({ prepared, onPrepared }) {
   const secretRef = useRef("");
   const inputRef = useRef(null);
   const scopeRef = useRef(new AbortController());
+  const copyCheckRef = useRef(null);
   const transferScopeRef = useRef(new AbortController());
   useEffect(() => {
     scopeRef.current = new AbortController();
@@ -143,7 +159,11 @@ function ServerBackups({ prepared, onPrepared }) {
     };
   }, [selectedServer, sessionGeneration]);
   const reset = () => {
+    copyCheckRef.current?.abort();
+    setCopyChecking(false);
     setPreparedNotice("");
+    setCopyNote("");
+    setCopyPlanError("");
     setInspectorTab("restore");
     setSelected(null);
     setManifest(null);
@@ -253,6 +273,43 @@ function ServerBackups({ prepared, onPrepared }) {
   const archivePath = selected
     ? { ...path, backup_id: selected.backup_id }
     : path;
+  const copyIssue = copyInputIssue(
+    manifest,
+    copyName,
+    copyVersion,
+    port,
+    portv6,
+    selectedServer,
+  );
+  const suggestCopyPorts = async () => {
+    if (copyChecking || busy || !canSuggestCopyPorts) return;
+    copyCheckRef.current?.abort();
+    const controller = new AbortController();
+    copyCheckRef.current = controller;
+    const signal = AbortSignal.any([
+      scopeRef.current.signal,
+      controller.signal,
+    ]);
+    setCopyChecking(true);
+    setCopyNote("");
+    setCopyPlanError("");
+    try {
+      const [rows, deployment] = await Promise.all([
+        readFleet({ signal }),
+        readPlan({ signal }),
+      ]);
+      if (signal.aborted) return;
+      const suggestion = copyPortSuggestion(rows, deployment);
+      setPort(suggestion.ipv4);
+      setPortv6(suggestion.ipv6);
+      setCopyNote(suggestion.message);
+    } catch (error) {
+      if (!signal.aborted)
+        setCopyPlanError(error.message || "Could not suggest ports.");
+    } finally {
+      if (!signal.aborted) setCopyChecking(false);
+    }
+  };
   const create = async () => {
     const encrypted =
       encryption === "default" ? null : encryption === "encrypted";
@@ -1487,7 +1544,11 @@ function ServerBackups({ prepared, onPrepared }) {
                     min="1"
                     max="65535"
                     value={port}
-                    onChange={(event) => setPort(Number(event.target.value))}
+                    disabled={copyChecking}
+                    onChange={(event) => {
+                      setPort(Number(event.target.value));
+                      setCopyNote("");
+                    }}
                   />
                 </label>
                 <label>
@@ -1498,16 +1559,50 @@ function ServerBackups({ prepared, onPrepared }) {
                     min="1"
                     max="65535"
                     value={portv6}
-                    onChange={(event) => setPortv6(Number(event.target.value))}
+                    disabled={copyChecking}
+                    onChange={(event) => {
+                      setPortv6(Number(event.target.value));
+                      setCopyNote("");
+                    }}
                   />
                 </label>
+                {canSuggestCopyPorts && (
+                  <button
+                    className="action-button secondary"
+                    disabled={busy || copyChecking}
+                    onClick={suggestCopyPorts}
+                  >
+                    {copyChecking
+                      ? "Checking configured ports…"
+                      : "Suggest unused port pair"}
+                  </button>
+                )}
+                {copyNote && <p role="status">{copyNote}</p>}
+                {copyPlanError && <p role="alert">{copyPlanError}</p>}
+                <p>
+                  Port suggestions check saved configuration only, not host
+                  sockets or routing. Review copied LAN visibility, NetherNet
+                  UDP mapping, advertised name and access settings before
+                  starting. Review script configuration separately because it
+                  may contain secrets.
+                </p>
+                {!manifest && (
+                  <button
+                    className="action-button secondary"
+                    disabled={busy}
+                    onClick={inspect}
+                  >
+                    Inspect backup for copy
+                  </button>
+                )}
+                {copyIssue && <p role="alert">{copyIssue}</p>}
                 <button
                   className="action-button"
-                  disabled={busy || !copyName}
+                  disabled={busy || copyChecking || Boolean(copyIssue)}
                   onClick={async () => {
                     if (
                       !(await confirmAction(
-                        `Install a stopped server named ${copyName} for this backup?`,
+                        `Install a stopped server named ${copyName} with ports ${port}/${portv6} for this backup? No restore or start will run yet.`,
                       ))
                     )
                       return;

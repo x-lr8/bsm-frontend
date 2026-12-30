@@ -495,6 +495,29 @@ it("opens the prepared target archive for restore review after switching servers
     ),
   );
   api.get.mockImplementation((url) => {
+    if (url.endsWith("/properties/get"))
+      return Promise.resolve({
+        status: "success",
+        properties: {
+          "server-port": "20000",
+          "server-portv6": "20001",
+          "enable-lan-visibility": "false",
+        },
+      });
+    if (url.endsWith("/settings/get"))
+      return Promise.resolve({
+        status: "success",
+        settings: {
+          custom: {
+            network_port_plan: {
+              hostname: "",
+              pools: [
+                { containerStart: "20000", hostStart: "21000", count: "2" },
+              ],
+            },
+          },
+        },
+      });
     if (url.includes("/api/tasks/status/") && !url.endsWith("/prepare"))
       return Promise.resolve({
         status: "completed",
@@ -536,9 +559,27 @@ it("opens the prepared target archive for restore review after switching servers
   fireEvent.change(screen.getByLabelText("New server name"), {
     target: { value: "test_2" },
   });
+  const prepare = screen.getByRole("button", {
+    name: "Prepare new server",
+    exact: true,
+  });
+  expect(prepare).toBeDisabled();
   fireEvent.click(
-    screen.getByRole("button", { name: "Prepare new server", exact: true }),
+    screen.getByRole("button", { name: "Inspect backup for copy" }),
   );
+  await waitFor(() => expect(prepare).toBeEnabled());
+  fireEvent.click(
+    screen.getByRole("button", { name: "Suggest unused port pair" }),
+  );
+  await screen.findByText(
+    /Declared pair: container 20002\/20003, host 21002\/21003/,
+  );
+  expect(screen.getByLabelText("IPv4 port")).toHaveValue(20002);
+  expect(screen.getByLabelText("IPv6 port")).toHaveValue(20003);
+  expect(
+    api.post.mock.calls.some(([url]) => url.endsWith("/prepare-copy")),
+  ).toBe(false);
+  fireEvent.click(prepare);
   fireEvent.click(
     await screen.findByRole("button", { name: "Continue", exact: true }),
   );

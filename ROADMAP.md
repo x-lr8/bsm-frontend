@@ -9,8 +9,8 @@ Keep both roadmaps synchronized.
 | Target | Frontend work | Architecture |
 | --- | --- | --- |
 | custom.5 (production baseline) | Preserve Show All Fields, friends, file manager, display names, network and ports, configurable pools, world settings and experiments, import, recovery and World Trash including permanent deletion. | Native React source migrated from the eleven previously tested patches on upstream 1.4.0. |
-| custom.6 (development) | World Health & Player Diagnostics; server operation health, fleet activity summaries, clearer conflict guidance and pack compatibility findings. | Read-only core HTTP APIs; optional scheduled health/advisory plugins remain backend extensions. |
-| custom.7 | Guided server cloning and advanced player management. | Existing backup/copy and identity APIs; explicit confirmed recovery in core; optional activity plugin. |
+| custom.6 (DEV validated; unreleased) | World Health & Player Diagnostics; server operation health, fleet activity summaries, clearer conflict guidance and pack compatibility findings. | Read-only core HTTP APIs; optional scheduled health/advisory plugins remain backend extensions. |
+| custom.7 (in development) | Guided server copying and advanced player management. | Existing backup/copy and identity APIs; explicit confirmed recovery in core; optional activity plugin. |
 | custom.8 | Storage & fleet maintenance center, file editor validation and history. | Dry-run/selective actions through authorized core APIs; optional audit reporting plugin. |
 | custom.9 | Disaster recovery and application backup improvements. | Preserve offline recovery requirements; reuse verified backup engine. |
 | custom.10 | Plugin management, profiles, add-on compatibility advisor and notifications. | Per-plugin controls and dependency/diagnostic display; optional profiles and integrations. |
@@ -60,3 +60,44 @@ Validate production-baseline features and the paired API contract on DEV before
 promotion. Custom.8's fleet maintenance center should coordinate existing
 scheduling and lifecycle/backup operations. Optional add-on advisor and
 in-game navigation integrations remain future backend plugin/add-on work.
+
+## Custom.6 validation and deferred promotion
+
+DEV validation completed for workspace navigation, existing custom features,
+startup/backup diagnostics and offline world/player/pack reports on both small
+and large worlds. Fixed duplicate React keys between the World Health and
+Player Recovery panels and added a refresh/scan regression test. Both
+frontend workflows and all three backend workflows passed (including a retry
+of an intermittent Windows authentication throttle test). Validated pairing:
+backend `b9402c94c10b579d3aa9fbd1112c4b4d0a6c64bd`, frontend
+`ce3355e316037af60f05fa79482121fe05e5f369`. Keep main and production at
+custom.5 for now; custom.6 remains unreleased and carries forward to custom.7.
+
+## Custom.7 — guided copying and player management
+
+Phase 1 extends the existing backup inspector's Restore as a new server
+flow, as documented in the [BSM backup guide](https://bedrock-server-manager.readthedocs.io/en/latest/features/backups.html#restore-as-a-new-server).
+Inspect the archive before preparing a copy; show why full-directory or
+properties-less backups are ineligible, validate name/version/port inputs,
+and offer a read-only unused-pair suggestion using the existing Network &
+Ports deployment plan and registered server properties. Include the source
+server's reservations; decline suggestions when fleet data cannot be read
+or the declared pool is exhausted. The normal authorized prepare-copy API
+installs a stopped destination with a pinned archive and hands off to
+selective restore review, without automatic restoration or start. Suggestions
+are not atomic reservations or host reachability checks. Review copied LAN,
+custom transport mappings, names, access and script settings before starting.
+No new backend API or plugin is required for this UI enhancement.
+
+Follow-up core/UI work: strengthen backend allocation/concurrency and
+copied network configuration validation; improve fleet player inspection,
+identity resolution only when supported by verified evidence, slot-based
+inventory/armor/ender chest display, formatted health, dimension names and
+copyable coordinates. Plan comparison between worlds/backups and locally
+exportable reports with optional identifier redaction. Any individual recovery
+must be explicit, stopped-state, verified-backup-protected and non-overwriting;
+never infer account ownership from inventory or UUID resemblance alone.
+Optional Player Activity remains a separate opt-in plugin with configurable
+local retention using existing lifecycle/player evidence, not a live LevelDB
+editor or duplicate canonical player database. Scheduled health and external
+notifications remain optional plugins. Test each phase in DEV before promotion.
