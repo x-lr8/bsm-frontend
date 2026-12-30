@@ -375,29 +375,27 @@ plugin renderer, API authorization, database and history preservation.
 Pending: matching DEV build and operator acceptance; no main/production
 promotion. Explicit export, backfill and delegated scopes remain planned.
 
-## CI/CD Performance Optimization — planned (2026-12-30)
+## CI/CD Performance Optimization — DEV implementation (2026-12-30)
 
-**Gate:** Complete Player Activity phase 1 final in-game regression and phase 2
-manual DEV acceptance (global view, filters, friendly labels, time display,
-combined statistics, persistence and existing functionality) before changing
-workflow implementation. Non-admin manual testing was waived by the operator;
-automated authorization tests remain mandatory. No main/production promotion.
+**Gate satisfied:** Player Activity phases 1 and 2 are accepted on DEV, as
+recorded below. Automated authorization tests remain mandatory; the operator
+waived the separate non-admin manual test. No main/production promotion.
 
-- [ ] Measure baseline wall-clock duration, runner minutes, queue time,
-  dependency installs, test stages and Docker build/publish times. Reference
+- [x] Record baseline job durations, dependency installs, test stages and
+  Docker build/publish times (runner logs; queue time not available). Reference
   the current Player Activity code runs: backend `2d8aeae5a2074731c9bf63fdb80de0916b240605`
   (Build and Test 52831753217, Lint and Types 52831753684, DEV image
   52831753236); frontend `6c5680aa3bd3149c97cad974efae8a5590e931d1`
   (Build and Test 52831626099, Lint and Types 52831626050).
-- [ ] Add missing pip caches to DEV image test and frontend browser-test
+- [x] Add missing pip caches to DEV image test and frontend browser-test
   jobs with dependency-file keys. Retain existing npm/pip caches and
   cancel-superseded-run concurrency; measure cache hit/restore performance.
-- [ ] Configure persistent BuildKit layer caching isolated by DEV image
+- [x] Configure persistent BuildKit layer caching isolated by DEV image
   scope; add a narrowly scoped .dockerignore and improve Dockerfile
   layering/cache mounts. Preserve base-image refresh, security updates,
   pinned frontend revision, API contract verification, regression tests,
   image smoke tests and verified SHA/rolling tags.
-- [ ] Avoid expensive push builds for proven roadmap/documentation-only
+- [x] Avoid expensive push builds for proven roadmap/documentation-only
   changes, without blocking required checks or suppressing relevant source,
   dependency, contract, configuration, workflow or release validation.
   Retain manual dispatch and safe release workflows.
@@ -419,4 +417,60 @@ automated authorization tests remain mandatory. No main/production promotion.
   verification. No permission expansion, credential exposure, schema
   changes, production deployment or release-tag changes in this phase.
 
-This entry is planning only; no workflow or application code changes.
+### Player Activity — DEV acceptance completed
+
+Operator verified backend `85842df8df710a0d8f759a91e757e7c2d62c9fa8`
+(version `4.1.1+dev.85842df8df71`) and frontend
+`6c5680aa3bd3149c97cad974efae8a5590e931d1`. All five CI workflows,
+including Windows Python 3.11/3.14 and three-browser E2E coverage, passed
+after the timestamp fix and DEV registry retry.
+
+- Passed: friendly names, settings/90-day retention and history preserved;
+  All Servers independent of sidebar selection, correct combined playtime.
+- Passed: server, Gamertag and period filters individually and combined;
+  local Pacific timestamps, new session accounting and chart updates.
+- Passed: final gameplay regression, both original DEV servers running,
+  existing world/player/backup functionality intact and backups verified.
+- The operator has no non-admin account; automated admin-only access
+  coverage passed. No production or main changes.
+
+### Baseline and implementation scope
+
+Baseline (successful code runs, elapsed job-log times, seconds; excludes
+queue time): backend lint 85; Ubuntu 3.11 265, Ubuntu 3.14 256,
+Windows 3.11 470, Windows 3.14 406; DEV targeted tests 48, successful
+publish retry 91 (build through image load approximately 82, pushes 5).
+Backend baseline runs: 52843213300, 52843212384, 52843212440.
+Frontend lint 47, build/unit/pack 131, E2E 218 (browser installation
+59, browser tests 109), Python 3.11 9 and 3.14 16. Frontend baseline
+runs: 52831626050 and 52831626099. Total measured execution, not billed
+minutes: backend ~27.0 runner-minutes; frontend ~7.0 runner-minutes.
+The earlier failed publishing attempt is excluded.
+
+Implemented for DEV:
+- Existing npm/pip caches and cancellation retained; add pip caches for
+  missing DEV image-test and frontend browser jobs. Narrow push-only
+  ROADMAP.md exclusion; PR, manual and reusable checks remain full.
+- Browser integration already performs its own build, so run it in
+  parallel with unit/packaging. The release coordinator still gates on
+  the entire validation workflow. The measured duplicate build was only
+  ~6 seconds; defer cross-run artifact reuse and sharding until measured
+  results justify complexity. Keep full Python/OS/browser coverage.
+- Buildx GitHub Actions layer cache (DEV scope only, bounded export timeout,
+  cache export failure non-fatal); allowlist Docker context inputs and
+  move stable frontend wheel and setup layers before backend source.
+  In-build npm/pip cache mounts do not imply persistent cross-run mounts;
+  the external layer cache is the cross-run optimization. Base image
+  pull remains enabled and UTC-day build arg refreshes package/security
+  layers daily. Add Player Activity unit tests to DEV image checks.
+- Preserve exact existing frontend pin (workflow-only frontend changes do
+  not change application assets), API contract check, image smoke checks,
+  version/revision verification and SHA plus rolling DEV tags; bounded
+  retries for registry operations and verify matching published digests.
+  Main/release workflows untouched. No runtime schema, world files, player
+  data, backup files or plugin settings changes.
+- Static workflow/YAML and shell validation before publication; actual
+  Docker build, cache hit rates, full CI and DEV operator regression
+  pending. Measure cold/warm runs before marking optimization accepted.
+  Do not add third-party runners or reduce test coverage.
+
