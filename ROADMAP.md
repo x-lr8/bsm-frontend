@@ -297,3 +297,26 @@ enabled and the account has access. No new parallel canonical player database
 or invasive gameplay telemetry. Core contracts change only if a required
 supported event or authorization capability is genuinely missing. Keep main
 and production unchanged until approved.
+
+
+### Player Activity phase 1 (implemented on DEV; acceptance pending)
+
+The optional backend `player_activity` plugin supplies a native JSON UI
+page using the existing plugin discovery/permission, workspace server context,
+Table, StatCard, Chart and refresh facilities. No core frontend schema change,
+new JavaScript dependency or generated-client change is required; keep the
+existing tested immutable frontend pin. The page shows retained first/last
+observations, per-server and fleet summaries, confirmed connection durations,
+average/longest completed sessions, observed ongoing sessions and a recent
+session table, and completed-session hours grouped by UTC end date. Fleet
+unique confirmed duration merges overlapping intervals for a single XUID;
+the per-server rows and chart represent server connection-time totals.
+Uncertain disconnects do not contribute to confirmed time. Only unrestricted
+administrators can view the page; no raw XUID is displayed. The page polls
+every 30 seconds. Retention defaults to 90 days and servers must be explicitly
+selected in plugin settings. Collection begins with observed joins after
+enablement; local timezone, interactive player/date filters, historical log
+backfill, CSV export, delegated access, lifecycle-event timeline and explicit
+history management remain future phases. DEV manual acceptance remains open
+alongside custom.7 phase 3 and World Settings/import layout changes; no main
+or production promotion.
