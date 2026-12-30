@@ -58,6 +58,7 @@ function ServerCard({
   canCommand = true,
   canUpdate = true,
   busy,
+  operationSummary,
   onOpen,
   onAction,
   onUpdate,
@@ -177,6 +178,12 @@ function ServerCard({
               : (server.player_count ?? "—")}
           </strong>
         </div>
+        {operationSummary && (
+          <div className="overview-detail-row">
+            <span>Operation activity</span>
+            <strong>{operationSummary}</strong>
+          </div>
+        )}
       </div>
       <div
         className="card-actions overview-card-actions"

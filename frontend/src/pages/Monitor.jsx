@@ -1,4 +1,7 @@
+import ServerOperationHealth from "../components/diagnostics/ServerOperationHealth";
+import { lifecycleErrorMessage } from "../components/diagnostics/serverOperationEvidence";
 import { useAccess } from "../app/useAccess";
+import { useAuth } from "../contexts/AuthContext";
 import { useTimeFormat } from "../app/useTimeFormat";
 import { useMetricFormat } from "../app/useMetricFormat";
 import { callOperation } from "../api/operations";
@@ -33,6 +36,7 @@ import {
 import { logger } from "../utils/logger";
 const Monitor = () => {
   const { can } = useAccess();
+  const { user } = useAuth() ?? {};
   const { format } = useTimeFormat();
   const { memory, number, scale, units } = useMetricFormat();
   const {
@@ -192,7 +196,10 @@ const Monitor = () => {
         action,
         server: selectedServer,
       });
-      addToast(error.message || `Failed to ${action} server.`, "error");
+      addToast(
+        lifecycleErrorMessage(error, `Failed to ${action} server.`),
+        "error",
+      );
     }
   };
   if (!selectedServer) {
@@ -316,6 +323,10 @@ const Monitor = () => {
           </button>
         </div>
       </div>
+      <ServerOperationHealth
+        serverName={selectedServer}
+        enabled={user?.role === "admin" && can("get_diagnostic_activity")}
+      />
       <section
         className="monitor-status"
         aria-labelledby="monitor-status-title"

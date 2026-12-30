@@ -1,4 +1,11 @@
+import {
+  lifecycleErrorMessage,
+  serverOperationEvidence,
+  useServerOperationActivity,
+} from "../components/diagnostics/serverOperationEvidence";
+import { useOnline } from "../app/useOnline";
 import { useAccess } from "../app/useAccess";
+import { useAuth } from "../contexts/AuthContext";
 import { useStableCallback } from "../app/useStableCallback";
 import { callOperation } from "../api/operations";
 import { useResourceMutation } from "../app/resourceQueries";
@@ -29,6 +36,13 @@ const LAYOUTS = [
 
 const Overview = () => {
   const { can } = useAccess();
+  const { user } = useAuth() ?? {};
+  const online = useOnline();
+  const canReadActivity =
+    user?.role === "admin" && can("get_diagnostic_activity");
+  const activityQuery = useServerOperationActivity(canReadActivity);
+  const activity =
+    online && !activityQuery.isError ? activityQuery.data?.operations : null;
   const { confirmAction, promptAction } = useDialog();
   const {
     servers,
@@ -129,7 +143,10 @@ const Overview = () => {
           server: serverName,
           action,
         });
-        addToast(error.message || `Failed to ${action} server.`, "error");
+        addToast(
+          lifecycleErrorMessage(error, `Failed to ${action} server.`),
+          "error",
+        );
       }
     },
   );
@@ -341,6 +358,16 @@ const Overview = () => {
             <ServerCard
               key={server.name}
               serverName={server.name}
+              operationSummary={
+                canReadActivity
+                  ? activity
+                    ? serverOperationEvidence(activity, server.name).summary +
+                      (activity.active_truncated || activity.recent_truncated
+                        ? " (partial)"
+                        : "")
+                    : "Activity unavailable"
+                  : undefined
+              }
               busy={Boolean(offlineSnapshot) || isServerPending(server.name)}
               onOpen={handleServerClick}
               onAction={handleAction}
