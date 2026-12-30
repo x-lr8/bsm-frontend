@@ -139,3 +139,13 @@ mapping preservation, unique initial naming, and source archive preservation.
 Phase 2 is pending isolated DEV acceptance testing. Keep main and production
 unchanged. Player management enhancements and optional activity plugin remain
 future phases of custom.7.
+
+## Custom.7 Phase 2 DEV acceptance
+
+Validated the paired Phase 2 frontend and backend `c64e8f3f1820563fe16f69f93778b9479c43a9da`: workspace and network editor synchronize with unsaved-draft protection; the prepared clone keeps a distinct display/advertised name, receives its declared port pair and NetherNet mapping without manual edits, and remains stopped until explicit restore/start. Verified restored buildings, inventory and XP, simultaneous isolated gameplay, deletion, database deregistration, port release, and repeated preparation/deletion with the same name and ports. The orphan regression is resolved in DEV. No main/production promotion.
+
+## Custom.7 Phase 3 — player directory and offline inspection
+
+Reuse the existing authorized fleet snapshot and global player directory. Add case-insensitive Gamertag/XUID/pending directory search and read-only per-server current player presence, a filter and explicit refresh. Suppress offline/cached or unavailable player presence rather than asserting zero players. All add/delete/scan/access and per-server player actions remain unchanged. No session history or identity inference.
+
+World Health and Player Recovery share a player inspector: recorded item slots (unknown when absent/unsupported), hotbar labels, separate inventory/armor/ender chest groups, named dimensions, rounded health, and copyable displayed coordinates. The matching backend contract adds only an optional nullable recorded slot. Existing protected explicit inactive-copy recovery remains unchanged. Keep historical Player Activity a future opt-in plugin; broader comparison/export and recovery enhancements remain planned, not implemented. DEV acceptance pending; do not promote main or production.

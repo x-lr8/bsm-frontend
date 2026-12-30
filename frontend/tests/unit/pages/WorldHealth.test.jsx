@@ -50,7 +50,7 @@ it("previews an inactive world without a write and clears old reports on selecti
   );
   await screen.findByText("Diagnostic report: Imported world");
   expect(screen.getByText(/Missing manifest/)).toBeVisible();
-  expect(screen.getByText(/XP level: 4/)).toBeInTheDocument();
+  expect(screen.getByText("4")).toBeInTheDocument();
   expect(mocks.request).toHaveBeenCalledWith("inspect_world_health", {
     path: { server_name: "Synthetic" },
     query: { world: "Imported world" },

@@ -83,6 +83,19 @@ describe("GlobalPlayers", () => {
     );
   });
 
+  it("filters the directory without changing player data", async () => {
+    render(<GlobalPlayers />);
+    await screen.findByText("GlobalPlayer1");
+    const search = screen.getByLabelText("Search player directory");
+    fireEvent.change(search, { target: { value: "missing" } });
+    expect(screen.queryByText("GlobalPlayer1")).not.toBeInTheDocument();
+    expect(screen.getByText("No matching players.")).toBeVisible();
+    fireEvent.change(search, { target: { value: "111" } });
+    expect(screen.getByText("GlobalPlayer1")).toBeVisible();
+    expect(api.post).not.toHaveBeenCalled();
+    expect(api.del).not.toHaveBeenCalled();
+  });
+
   it("renders player list", async () => {
     render(<GlobalPlayers />);
 

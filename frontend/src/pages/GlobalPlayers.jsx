@@ -9,6 +9,7 @@ import { useToast } from "../contexts/ToastContext";
 import { useServer } from "../contexts/ServerContext";
 import { useDialog } from "../contexts/DialogContext";
 import { RefreshCw, Plus, Scan, Trash2 } from "lucide-react";
+import FleetPlayerPresence from "../features/players/FleetPlayerPresence";
 const GlobalPlayers = () => {
   const resourceQuery = useResourceQuery("globalPlayers");
   const players = resourceQuery.data ?? [];
@@ -18,6 +19,11 @@ const GlobalPlayers = () => {
   const [friendName, setFriendName] = useState("");
   const [friendServers, setFriendServers] = useState([]);
   const [removeAccess, setRemoveAccess] = useState(true);
+  const [directoryFilter, setDirectoryFilter] = useState("");
+  const filter = directoryFilter.trim().toLowerCase();
+  const filteredPlayers = players.filter((player) =>
+    `${player.name} ${player.xuid || "pending"}`.toLowerCase().includes(filter),
+  );
 
   // Add form state
   const [newPlayerString, setNewPlayerString] = useState(""); // Format: Name:XUID
@@ -333,6 +339,15 @@ const GlobalPlayers = () => {
           Restart running servers after revoking access. Existing bans and world
           data are not deleted.
         </p>
+        <label className="form-group">
+          <span className="form-label">Search player directory</span>
+          <input
+            className="form-input"
+            value={directoryFilter}
+            onChange={(e) => setDirectoryFilter(e.target.value)}
+            placeholder="Gamertag, XUID or pending"
+          />
+        </label>
         {/* List */}
         {loading ? (
           <div
@@ -361,8 +376,8 @@ const GlobalPlayers = () => {
                 </tr>
               </thead>
               <tbody>
-                {players.length > 0 ? (
-                  players.map((p) => (
+                {filteredPlayers.length > 0 ? (
+                  filteredPlayers.map((p) => (
                     <tr key={p.xuid || p.name}>
                       <td
                         style={{
@@ -399,7 +414,9 @@ const GlobalPlayers = () => {
                         color: "var(--text-color-secondary)",
                       }}
                     >
-                      No players found in database. Scan logs or add manually.
+                      {filter
+                        ? "No matching players."
+                        : "No players found in database. Scan logs or add manually."}
                     </td>
                   </tr>
                 )}
@@ -408,6 +425,7 @@ const GlobalPlayers = () => {
           </div>
         )}
       </div>
+      <FleetPlayerPresence />
     </div>
   );
 };

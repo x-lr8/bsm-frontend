@@ -6638,6 +6638,8 @@ export interface components {
       count: number;
       /** Name */
       name: string;
+      /** Slot */
+      slot?: number | null;
     };
     /** RecoveryRecord */
     RecoveryRecord: {

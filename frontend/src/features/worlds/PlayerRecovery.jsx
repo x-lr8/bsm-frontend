@@ -6,24 +6,7 @@ import { useToast } from "../../contexts/ToastContext";
 import { useOnline } from "../../app/useOnline";
 import { queryKeys } from "../../app/queryKeys";
 
-function ItemList({ title, items = [] }) {
-  return (
-    <div>
-      <strong>{title}</strong>
-      <ul>
-        {items.length ? (
-          items.map((item, index) => (
-            <li key={index}>
-              {item.name} × {item.count}
-            </li>
-          ))
-        ) : (
-          <li>None recorded</li>
-        )}
-      </ul>
-    </div>
-  );
-}
+import PlayerRecordDetails from "./PlayerRecordDetails";
 
 function Record({ record, title }) {
   if (!record) return null;
@@ -33,36 +16,7 @@ function Record({ record, title }) {
       <p>
         <strong>Record:</strong> {record.key}
       </p>
-      {!record.supported ? (
-        <p>Unsupported player record; recovery unavailable.</p>
-      ) : (
-        <>
-          <dl>
-            <dt>XP level</dt>
-            <dd>{record.level ?? "Unknown"}</dd>
-            <dt>XP progress</dt>
-            <dd>
-              {record.progress == null
-                ? "Unknown"
-                : `${Math.round(record.progress * 100)}%`}
-            </dd>
-            <dt>Position</dt>
-            <dd>
-              {record.position?.map((value) => value.toFixed(1)).join(", ") ??
-                "Unknown"}
-            </dd>
-            <dt>Dimension</dt>
-            <dd>{record.dimension ?? "Unknown"}</dd>
-            <dt>Health (inspection only)</dt>
-            <dd>{record.health ?? "Unknown"}</dd>
-          </dl>
-          <div className="network-fields">
-            <ItemList title="Inventory" items={record.inventory} />
-            <ItemList title="Armor" items={record.armor} />
-            <ItemList title="Ender chest" items={record.ender_chest} />
-          </div>
-        </>
-      )}
+      <PlayerRecordDetails key={record.key} record={record} recovery />
       {record.kind === "server" && (
         <p>
           Linked identity references:{" "}

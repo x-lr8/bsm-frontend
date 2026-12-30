@@ -8295,6 +8295,19 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "slot": {
+            "anyOf": [
+              {
+                "maximum": 255.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slot"
           }
         },
         "required": [

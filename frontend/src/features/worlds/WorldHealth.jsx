@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { callOperation } from "../../api/operations";
+import PlayerRecordDetails from "./PlayerRecordDetails";
 
 function PlayerDetails({ record }) {
   return (
@@ -11,45 +12,7 @@ function PlayerDetails({ record }) {
       <p>
         Identity references: {record.accounts.join(", ") || "None recognized"}
       </p>
-      {record.supported ? (
-        <>
-          <p>
-            XP level: {record.level ?? "Unknown"} · Progress:{" "}
-            {record.progress == null
-              ? "Unknown"
-              : Math.round(record.progress * 100) + "%"}
-          </p>
-          <p>
-            Position:{" "}
-            {record.position?.map((value) => value.toFixed(1)).join(", ") ??
-              "Unknown"}{" "}
-            · Dimension: {record.dimension ?? "Unknown"} · Health:{" "}
-            {record.health ?? "Unknown"}
-          </p>
-          {[
-            ["Inventory", record.inventory],
-            ["Armor", record.armor],
-            ["Ender chest", record.ender_chest],
-          ].map(([title, items]) => (
-            <div key={title}>
-              <strong>{title}</strong>
-              {items?.length ? (
-                <ul>
-                  {items.map((item, index) => (
-                    <li key={index}>
-                      {item.name} × {item.count}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p>No supported items recorded</p>
-              )}
-            </div>
-          ))}
-        </>
-      ) : (
-        <p>Unsupported or incomplete record.</p>
-      )}
+      <PlayerRecordDetails record={record} />
     </details>
   );
 }
