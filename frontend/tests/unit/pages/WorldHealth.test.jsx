@@ -63,3 +63,47 @@ it("previews an inactive world without a write and clears old reports on selecti
     screen.queryByText("Diagnostic report: Imported world"),
   ).not.toBeInTheDocument();
 });
+
+it("shows a visible error when the server returns an unexpected report", async () => {
+  mocks.request.mockResolvedValue({
+    world: "Other",
+    records: [],
+    findings: [],
+  });
+  render(<WorldHealth server="Synthetic" data={data} />);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Run read-only diagnostics" }),
+  );
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "invalid diagnostic report",
+  );
+  expect(
+    screen.getByRole("button", { name: "Run read-only diagnostics" }),
+  ).toBeEnabled();
+});
+
+it("shows progress during a scan and a visible request error on failure", async () => {
+  let reject;
+  mocks.request.mockReturnValue(
+    new Promise((_, fail) => {
+      reject = fail;
+    }),
+  );
+  render(<WorldHealth server="Synthetic" data={data} />);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Run read-only diagnostics" }),
+  );
+  expect(
+    screen.getByRole("button", { name: "Inspecting world…" }),
+  ).toBeDisabled();
+  expect(screen.getByRole("status")).toHaveTextContent(
+    "Preparing and inspecting",
+  );
+  reject(new Error("Stop the Minecraft server before diagnostics."));
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Stop the Minecraft server",
+  );
+  expect(
+    screen.getByRole("button", { name: "Run read-only diagnostics" }),
+  ).toBeEnabled();
+});

@@ -290,3 +290,46 @@ it("sends the exact reviewed trash contents when emptying", async () => {
     ),
   );
 });
+
+it("keeps one diagnostics panel and one recovery panel through parent updates, then scans once", async () => {
+  const original = mocks.operation.getMockImplementation();
+  mocks.operation.mockImplementation(async (id, options) =>
+    id === "inspect_world_health"
+      ? {
+          world: "Original",
+          metadata: "readable",
+          database: "player_records_readable",
+          pack_references: 0,
+          records: [],
+          findings: [],
+          omitted_findings: 0,
+        }
+      : original(id, options),
+  );
+  renderPage();
+  const name = await screen.findByLabelText("New world folder name");
+  for (const value of ["N", "Ne", "New"]) {
+    fireEvent.change(name, { target: { value } });
+  }
+  fireEvent.click(screen.getByRole("button", { name: "Refresh worlds" }));
+  await waitFor(() =>
+    expect(
+      screen.getByRole("button", { name: "Refresh worlds" }),
+    ).toBeEnabled(),
+  );
+  expect(
+    screen.getAllByRole("heading", {
+      name: "World health & player diagnostics",
+    }),
+  ).toHaveLength(1);
+  expect(
+    screen.getAllByRole("heading", { name: "Player data recovery" }),
+  ).toHaveLength(1);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Run read-only diagnostics" }),
+  );
+  expect(await screen.findByText("Diagnostic report: Original")).toBeVisible();
+  expect(
+    mocks.operation.mock.calls.filter(([id]) => id === "inspect_world_health"),
+  ).toHaveLength(1);
+});

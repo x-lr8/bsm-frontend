@@ -62,6 +62,7 @@ export default function WorldHealth({ server, data, disabled }) {
   const valid = data.worlds.some((entry) => entry.name === world);
   const blocked = disabled || data.running || busy;
   async function scan() {
+    if (blocked || !valid) return;
     setBusy(true);
     setError("");
     setReport(null);
@@ -71,6 +72,15 @@ export default function WorldHealth({ server, data, disabled }) {
         query: { world },
         timeout: 0,
       });
+      if (
+        result?.world !== world ||
+        !Array.isArray(result.records) ||
+        !Array.isArray(result.findings)
+      ) {
+        throw new Error(
+          "The server returned an invalid diagnostic report. Refresh worlds and try again.",
+        );
+      }
       setReport(result);
     } catch (cause) {
       setError(cause.message || "Diagnostics failed.");
@@ -89,8 +99,9 @@ export default function WorldHealth({ server, data, disabled }) {
       </p>
       <div className="network-fields">
         <label className="form-group">
-          Diagnostic world
+          <span className="form-label">Diagnostic world</span>
           <select
+            className="form-input"
             value={world}
             disabled={blocked}
             onChange={(event) => {

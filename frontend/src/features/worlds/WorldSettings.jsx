@@ -420,7 +420,7 @@ function WorldEditor({
       />
       {canHealth && (
         <WorldHealth
-          key={data.active + ":" + data.running}
+          key={"health:" + data.active + ":" + data.running}
           server={server}
           data={data}
           disabled={
@@ -429,7 +429,7 @@ function WorldEditor({
         />
       )}
       <PlayerRecovery
-        key={data.active + ":" + data.running}
+        key={"recovery:" + data.active + ":" + data.running}
         server={server}
         data={data}
         disabled={disabled || !validActive}
