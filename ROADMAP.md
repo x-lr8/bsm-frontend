@@ -101,3 +101,41 @@ Optional Player Activity remains a separate opt-in plugin with configurable
 local retention using existing lifecycle/player evidence, not a live LevelDB
 editor or duplicate canonical player database. Scheduled health and external
 notifications remain optional plugins. Test each phase in DEV before promotion.
+
+## Custom.7 Phase 1 validation and Phase 2
+
+Phase 1 passed isolated DEV testing: verified selected-component backup,
+eligibility and input checks, pool-aware port suggestions, stopped destination
+preparation, separate restore review, original player inventories/XP and world
+preservation, independent concurrent gameplay, and clone removal with the port
+slot available again. No production promotion.
+
+Phase 2 addresses three issues found during that test: inherited duplicate
+display/advertised names, old NetherNet UDP mappings, and independent network
+editor selection. The destination server ID is now its initial display and
+advertised name (either can be edited separately after preparation); only the
+source display-label override is removed from the prepared settings export.
+All other custom settings, source archive, player data and world data are
+preserved. The prepared clone disables LAN visibility and autostart; simple
+NetherNet mappings are derived from the declared host/container pool, while
+unsupported mappings or ambiguous external translations are retained with a
+review warning. No host or firewall configuration is changed.
+
+The backend rejects duplicate requested ports, accounts for default IPv4/IPv6
+and LAN discovery reservations, refuses unverifiable registered server network
+configuration, validates saved pool ranges, and serializes clone preparations.
+Newly installed stopped destinations persist the requested local ports before
+restoration so subsequent clone preparations detect them. This is not an
+atomic reservation against unrelated configuration edits, installs, host
+sockets or external processes. Existing backup verification and explicit
+selective restore remain authoritative; no restore or start occurs automatically.
+
+Network & Ports now uses the shared workspace server ID in both directions
+and the existing workspace draft guard. If that ID is absent from the fleet,
+no different server is silently selected for editing. Add regression coverage
+for selection changes, port reservation before restore, pool mapping, unknown
+mapping preservation, unique initial naming, and source archive preservation.
+
+Phase 2 is pending isolated DEV acceptance testing. Keep main and production
+unchanged. Player management enhancements and optional activity plugin remain
+future phases of custom.7.

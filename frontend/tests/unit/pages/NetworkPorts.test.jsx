@@ -1,5 +1,6 @@
 import {
   render,
+  act,
   screen,
   fireEvent,
   waitFor,
@@ -37,9 +38,17 @@ const mocks = vi.hoisted(() => ({
   plan: null,
   planWrite: true,
   failPlanRead: false,
+  selectedServer: "Alpha",
+  setSelectedServer: vi.fn(),
 }));
 vi.mock("../../../src/api/operations", () => ({
   callOperation: mocks.operation,
+}));
+vi.mock("../../../src/contexts/ServerContext", () => ({
+  useServer: () => ({
+    selectedServer: mocks.selectedServer,
+    setSelectedServer: mocks.setSelectedServer,
+  }),
 }));
 vi.mock("../../../src/contexts/AuthContext", () => ({
   useAuth: () => ({
@@ -95,6 +104,7 @@ beforeEach(() => {
     plan: null,
     planWrite: true,
     failPlanRead: false,
+    selectedServer: "Alpha",
   });
   mocks.confirm.mockResolvedValue(true);
   let saved = { ...defaults };
@@ -525,4 +535,40 @@ it("does not let a read-only settings user modify the pool", async () => {
   expect(
     screen.getByRole("button", { name: "Save deployment plan" }),
   ).toBeDisabled();
+});
+
+it("uses the workspace server identity and never falls back to another server", async () => {
+  mocks.selectedServer = "Beta";
+  const page = renderPage();
+  await screen.findByRole("heading", { name: "Configure Example Two" });
+  expect(
+    screen.queryByRole("heading", { name: "Configure Example One" }),
+  ).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Example One" }));
+  expect(mocks.setSelectedServer).toHaveBeenCalledWith("Alpha");
+  // A cancelled switch leaves the current editor intact.
+  expect(
+    screen.getByRole("heading", { name: "Configure Example Two" }),
+  ).toBeInTheDocument();
+  act(() => {
+    mocks.selectedServer = "Alpha";
+    page.rerender(
+      <QueryClientProvider client={new QueryClient()}>
+        <NetworkPorts />
+      </QueryClientProvider>,
+    );
+  });
+  await screen.findByRole("heading", { name: "Configure Example One" });
+  act(() => {
+    mocks.selectedServer = "Missing";
+    page.rerender(
+      <QueryClientProvider client={new QueryClient()}>
+        <NetworkPorts />
+      </QueryClientProvider>,
+    );
+  });
+  await screen.findByText(/Choose a server in the workspace/);
+  expect(
+    screen.queryByRole("heading", { name: /Configure Example/ }),
+  ).toBeNull();
 });

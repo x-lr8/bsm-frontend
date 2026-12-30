@@ -6,9 +6,9 @@ import { getPreferenceIdentity } from "../app/backendIdentity";
 import { useResourceMutation } from "../app/resourceQueries";
 import { queryKeys } from "../app/queryKeys";
 import { useEditableDraft } from "../app/useEditableDraft";
-import { draftRegistry } from "../app/draftRegistry";
 import { useOnline } from "../app/useOnline";
 import { useAuth } from "../contexts/AuthContext";
+import { useServer } from "../contexts/ServerContext";
 import { useDialog } from "../contexts/DialogContext";
 import { useToast } from "../contexts/ToastContext";
 import QueryStatus from "../components/QueryStatus";
@@ -500,7 +500,7 @@ function NetworkEditor({
 export default function NetworkPorts() {
   const { user, sessionGeneration } = useAuth();
   const { can, loading } = useAccess();
-  const { confirmAction } = useDialog();
+  const { selectedServer, setSelectedServer } = useServer();
   const identity = getPreferenceIdentity(user);
   const allowed =
     user?.role === "admin" &&
@@ -523,19 +523,11 @@ export default function NetworkPorts() {
     retry: false,
   });
   const [busy, setBusy] = useState(false);
-  const [selection, setSelection] = useState(null);
   const rows = useMemo(() => query.data ?? [], [query.data]);
-  const row = rows.find((item) => item.name === selection) ?? rows[0];
+  const row = rows.find((item) => item.name === selectedServer);
   const select = async (name) => {
-    if (busy || name === row?.name) return;
-    if (
-      draftRegistry.dirty() &&
-      !(await confirmAction(
-        "Switch network editor? Unsaved edits to the current server will be discarded.",
-      ))
-    )
-      return;
-    setSelection(name);
+    if (busy || name === selectedServer) return;
+    await setSelectedServer(name);
   };
   if (loading) return <p role="status">Loading permissions…</p>;
   if (!allowed)
@@ -653,6 +645,12 @@ export default function NetworkPorts() {
                 </tbody>
               </table>
             </div>
+          )}
+          {!row && rows.length > 0 && (
+            <p role="status">
+              Choose a server in the workspace or fleet table to configure its
+              network settings.
+            </p>
           )}
           {row && (
             <NetworkEditor

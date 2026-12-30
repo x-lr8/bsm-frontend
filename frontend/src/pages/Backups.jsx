@@ -1518,7 +1518,9 @@ function ServerBackups({ prepared, onPrepared }) {
                 <p>
                   Install a stopped server, remap its ports, then review and
                   restore the prepared archive on that server. Autostart stays
-                  disabled.
+                  disabled. The new server ID is also used for its initial BSM
+                  display name and advertised Minecraft name; you can rename
+                  either later.
                 </p>
                 <label>
                   New server name
@@ -1581,10 +1583,10 @@ function ServerBackups({ prepared, onPrepared }) {
                 {copyPlanError && <p role="alert">{copyPlanError}</p>}
                 <p>
                   Port suggestions check saved configuration only, not host
-                  sockets or routing. Review copied LAN visibility, NetherNet
-                  UDP mapping, advertised name and access settings before
-                  starting. Review script configuration separately because it
-                  may contain secrets.
+                  sockets or routing. Preparation disables LAN visibility and
+                  remaps recognized NetherNet UDP mappings when possible. Review
+                  network and access settings before starting. Review script
+                  configuration separately because it may contain secrets.
                 </p>
                 {!manifest && (
                   <button
