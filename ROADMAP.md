@@ -149,3 +149,57 @@ Validated the paired Phase 2 frontend and backend `c64e8f3f1820563fe16f69f93778b
 Reuse the existing authorized fleet snapshot and global player directory. Add case-insensitive Gamertag/XUID/pending directory search and read-only per-server current player presence, a filter and explicit refresh. Suppress offline/cached or unavailable player presence rather than asserting zero players. All add/delete/scan/access and per-server player actions remain unchanged. No session history or identity inference.
 
 World Health and Player Recovery share a player inspector: recorded item slots (unknown when absent/unsupported), hotbar labels, separate inventory/armor/ender chest groups, named dimensions, rounded health, and copyable displayed coordinates. The matching backend contract adds only an optional nullable recorded slot. Existing protected explicit inactive-copy recovery remains unchanged. Keep historical Player Activity a future opt-in plugin; broader comparison/export and recovery enhancements remain planned, not implemented. DEV acceptance pending; do not promote main or production.
+
+## Production acceptance and post-release migration improvements (DEV)
+
+Custom.7 Phase 2 is now deployed and accepted in production (backend
+`c64e8f3f1820563fe16f69f93778b9479c43a9da`, frontend
+`ae06d7a761447c6eadc43feb3c82f354f55a103a`). The existing selected-component
+clone, imported inactive world, reviewed player recovery copy, world cleanup
+and verified final backup were exercised in production. All three servers
+were reported working independently. This supersedes earlier notes about
+no Phase 2 promotion. Phase 3 and the following improvements remain DEV-only.
+
+### Migration usability and safety
+
+- Implemented: settings-only and settings-plus-active-world backup presets
+  in the existing Backups workflow, retaining explicit backup creation,
+  verification, preparation and restore review. Script configuration/secrets
+  are excluded from the presets; included server and development packs are
+  selected explicitly by the preset. A direct fleet clone wizard remains
+  planned.
+- Implemented: world import/recovery preview and copy requests no longer use
+  the short client request timeout. Show progress text and, if a request
+  times out ambiguously, refresh world state before retrying. Persistent
+  background tasks with progress, resumable observation and explicit
+  cancellation semantics remain planned; reuse the existing BSM task system.
+- Implemented: import preview compares referenced pack IDs and versions
+  against embedded manifests. Missing matches are a warning, not proof of
+  missing installed dependencies or Marketplace origin. Marketplace content
+  may not be portable; do not bypass content licensing or infer provenance.
+- Implemented: stopped-server World Health can prepare a separately named
+  inactive copy with only the reviewed missing pack references removed.
+  Require unrestricted admin authorization, complete diagnostics, exact
+  revision and reference revalidation, verified safety backup, and a
+  non-overwriting, verified staged copy. Never edit the original database,
+  delete pack files, select/start the copy automatically, or rewrite player
+  records. Content/items depending on removed packs may disappear on startup;
+  keep original world and backups. Incomplete inspection blocks cleanup.
+- Implemented: clarify identity verification in Player Recovery; compare
+  offline before/after records when only the intended player joins, confirm
+  ownership from gameplay evidence, and preserve other players. No automatic
+  ownership inference or in-place recovery.
+
+Architecture: migration, pack-reference cleanup and player recovery remain
+core/API + frontend operations, not plugins, because they depend on shared
+authorization, backup, revision and stopped-state safeguards. Scheduled
+read-only health checks, optional alerting and historical player activity
+remain opt-in plugin candidates; do not duplicate upstream logging or
+scheduler capabilities. Consult [BSM upstream documentation](https://bedrock-server-manager.readthedocs.io/en/latest/)
+and its API/backup guidance before adding new operations.
+
+Acceptance gate: run both repos' builds/tests, test import/recovery and
+pack-cleanup copies on DEV only, verify full original-world/player data
+preservation, test rejected stale/duplicate/running requests and confirm
+backup verification and Phase 3 regression coverage. No main update,
+release or production deployment until separately approved.

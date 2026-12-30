@@ -91,6 +91,10 @@ it("previews records, prevents ambiguous targets and collisions, confirms a non-
     screen.getByRole("button", { name: "Inspect active world players" }),
   );
   await screen.findByText("minecraft:diamond × 2");
+  expect(mocks.request).toHaveBeenCalledWith(
+    "preview_player_recovery",
+    expect.objectContaining({ timeout: 0 }),
+  );
   expect(
     screen.getByRole("option", { name: /player_server_unlinked/ }),
   ).toBeDisabled();
@@ -117,6 +121,7 @@ it("previews records, prevents ambiguous targets and collisions, confirms a non-
     "recover_player_copy",
     expect.objectContaining({
       path: { server_name: "Synthetic" },
+      timeout: 0,
       body: {
         active: "Original",
         revision: preview.revision,

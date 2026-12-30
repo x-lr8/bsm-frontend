@@ -50,6 +50,16 @@ const labels = {
   development_behavior_packs: "Development behavior packs",
   development_resource_packs: "Development resource packs",
 };
+const copySettingsComponents = [
+  "server.properties",
+  "allowlist.json",
+  "permissions.json",
+  "bsm_settings",
+  "behavior_packs",
+  "resource_packs",
+  "development_behavior_packs",
+  "development_resource_packs",
+];
 const unlockOperations = new Set([
   "inspect_server_snapshot",
   "plan_snapshot_restore",
@@ -666,6 +676,42 @@ function ServerBackups({ prepared, onPrepared }) {
         )}
         <section className="card backup-create">
           <h2>Create backup</h2>
+          {can("prepare_backup_copy", selectedServer) && (
+            <div>
+              <p>
+                Planning to clone this server? Choose a compatible backup
+                preset, then create and inspect the backup. Script configuration
+                is excluded by default because it can contain secrets.
+              </p>
+              <button
+                type="button"
+                className="action-button secondary"
+                disabled={busy}
+                onClick={() => {
+                  setBackupMode("selected");
+                  setBackupComponents([...copySettingsComponents]);
+                }}
+              >
+                Copy settings only
+              </button>
+              <button
+                type="button"
+                className="action-button secondary"
+                disabled={busy}
+                onClick={() => {
+                  setBackupMode("selected");
+                  setBackupComponents(["world", ...copySettingsComponents]);
+                }}
+              >
+                Copy settings and active world
+              </button>
+              <p>
+                Settings-only copies do not include terrain or player records.
+                After preparing and restoring settings on the new stopped
+                server, import and select the intended world before starting it.
+              </p>
+            </div>
+          )}
           <BackupContents
             mode={backupMode}
             components={backupComponents}

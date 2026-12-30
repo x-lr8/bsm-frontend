@@ -90,6 +90,10 @@ async function open(running = false) {
 it("previews without mutation, prevents collisions and imports only after confirmation", async () => {
   await open();
   expect(screen.getByText("9223372036854775807")).toBeVisible();
+  expect(mocks.request).toHaveBeenCalledWith(
+    "preview_world_archive",
+    expect.objectContaining({ timeout: 0 }),
+  );
   const name = screen.getByLabelText("Import as world folder");
   fireEvent.change(name, { target: { value: "original" } });
   const button = screen.getByRole("button", { name: "Import inactive world" });
@@ -109,6 +113,7 @@ it("previews without mutation, prevents collisions and imports only after confir
       "import_inactive_world",
       expect.objectContaining({
         path: { server_name: "Synthetic" },
+        timeout: 0,
         body: {
           filename: "example.zip",
           active: "Original",
@@ -130,4 +135,22 @@ it("allows preview but blocks importing while running", async () => {
   expect(
     screen.getByRole("button", { name: "Import inactive world" }),
   ).toBeDisabled();
+});
+
+it("refreshes and requires a new preview after an unconfirmed timeout", async () => {
+  await open();
+  mocks.request.mockRejectedValueOnce(
+    new DOMException("Signal timed out", "TimeoutError"),
+  );
+  fireEvent.change(screen.getByLabelText("Import as world folder"), {
+    target: { value: "Imported" },
+  });
+  fireEvent.click(
+    screen.getByRole("button", { name: "Import inactive world" }),
+  );
+  expect(await screen.findByRole("alert")).toHaveTextContent("before retrying");
+  expect(mocks.imported).toHaveBeenCalledTimes(1);
+  expect(
+    screen.queryByRole("button", { name: "Import inactive world" }),
+  ).not.toBeInTheDocument();
 });

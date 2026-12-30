@@ -45,6 +45,7 @@ export default function WorldImport({ server, data, disabled, onImported }) {
         body,
         session,
         signal,
+        timeout: 0,
       }),
     [["world-settings"], queryKeys.serverProperties(server)],
   );
@@ -67,6 +68,7 @@ export default function WorldImport({ server, data, disabled, onImported }) {
       const result = await callOperation("preview_world_archive", {
         path: { server_name: server },
         query: { filename },
+        timeout: 0,
       });
       setPreview(result);
     } catch (cause) {
@@ -103,7 +105,15 @@ export default function WorldImport({ server, data, disabled, onImported }) {
       addToast(result.message, "success");
       await onImported();
     } catch (cause) {
-      setError(cause.message || "World import failed.");
+      if (cause.name === "AbortError" || cause.name === "TimeoutError") {
+        setPreview(null);
+        setError(
+          "The request ended before completion was confirmed. Refresh the world list and check server activity before retrying; the import may have completed.",
+        );
+        await onImported();
+      } else {
+        setError(cause.message || "World import failed.");
+      }
     } finally {
       setBusy(false);
     }
@@ -247,7 +257,12 @@ export default function WorldImport({ server, data, disabled, onImported }) {
               )}
             </>
           )}
-          {busy && <p role="status">Processing world archive…</p>}
+          {busy && (
+            <p role="status">
+              Processing world archive. Validation, safety backup and extraction
+              may take several minutes. Keep this page open.
+            </p>
+          )}
           {error && (
             <p role="alert" className="message error">
               {error}

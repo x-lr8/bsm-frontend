@@ -5551,6 +5551,38 @@
     "bodyTypes": ["application/json"],
     "responseType": "json"
   },
+  "copy_without_missing_world_packs": {
+    "security": [
+      {
+        "OAuth2PasswordBearer": ["files:manage"]
+      },
+      {
+        "APIKeyCookie": []
+      }
+    ],
+    "access": {
+      "additional_checks": ["recent-interactive-verification"],
+      "allowed_roles": ["admin"],
+      "authentication": "required",
+      "classification": "permission",
+      "integration_tokens": "unsupported",
+      "required_permissions": ["files:manage"],
+      "resource_scope": "server",
+      "version": 1
+    },
+    "method": "POST",
+    "path": "/api/server/{server_name}/world/missing-pack-copy",
+    "parameters": [
+      {
+        "name": "server_name",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "bodyRequired": true,
+    "bodyTypes": ["application/json"],
+    "responseType": "json"
+  },
   "preview_player_recovery": {
     "security": [
       {

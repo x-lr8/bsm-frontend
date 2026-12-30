@@ -49,6 +49,7 @@ export default function PlayerRecovery({
         body,
         session,
         signal,
+        timeout: 0,
       }),
     [["world-settings"], queryKeys.serverProperties(server)],
   );
@@ -84,6 +85,7 @@ export default function PlayerRecovery({
       setPreview(
         await callOperation("preview_player_recovery", {
           path: { server_name: server },
+          timeout: 0,
         }),
       );
     } catch (cause) {
@@ -119,7 +121,15 @@ export default function PlayerRecovery({
       addToast(result.message, "success");
       await onRecovered();
     } catch (cause) {
-      setError(cause.message || "Player recovery failed.");
+      if (cause.name === "AbortError" || cause.name === "TimeoutError") {
+        setPreview(null);
+        setError(
+          "The request ended before completion was confirmed. Refresh the world list and check server activity before retrying; the recovery copy may exist.",
+        );
+        await onRecovered();
+      } else {
+        setError(cause.message || "Player recovery failed.");
+      }
     } finally {
       setBusy(false);
     }
@@ -151,9 +161,12 @@ export default function PlayerRecovery({
           )}
           <p>
             Have the intended account join the imported world first, then stop
-            the server. Record IDs are not verified Gamertags or XUIDs. If
-            several targets look similar, do not guess; identify the correct
-            record before continuing.
+            the server. Record IDs are not verified Gamertags or XUIDs. Compare
+            World Health reports before and after only the intended account
+            joins. A newly created empty record or matching inventory is a clue,
+            not proof of ownership. If uncertain, have that account place a
+            distinctive ordinary item in its inventory, disconnect, and inspect
+            again. Never select another player’s record based on XP alone.
           </p>
           <button
             type="button"
@@ -249,7 +262,8 @@ export default function PlayerRecovery({
           )}
           {busy && (
             <p role="status">
-              Inspecting, backing up or recovering player data…
+              Inspecting, backing up or recovering player data. Large worlds may
+              take several minutes. Keep this page open.
             </p>
           )}
           {error && (

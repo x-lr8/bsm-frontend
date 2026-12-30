@@ -423,6 +423,7 @@ function WorldEditor({
           key={"health:" + data.active + ":" + data.running}
           server={server}
           data={data}
+          onCopied={() => query.refetch()}
           disabled={
             blocked || !online || busy || query.isFetching || query.isError
           }

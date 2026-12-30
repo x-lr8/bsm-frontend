@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { callOperation } from "../../api/operations";
 import PlayerRecordDetails from "./PlayerRecordDetails";
+import { useResourceMutation } from "../../app/resourceQueries";
+import { queryKeys } from "../../app/queryKeys";
+import { useDialog } from "../../contexts/DialogContext";
+import { useToast } from "../../contexts/ToastContext";
 
 function PlayerDetails({ record }) {
   return (
@@ -17,7 +21,123 @@ function PlayerDetails({ record }) {
   );
 }
 
-export default function WorldHealth({ server, data, disabled }) {
+function MissingPackCopy({ server, data, report, disabled, onCopied }) {
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const { confirmAction } = useDialog();
+  const { addToast } = useToast();
+  const mutation = useResourceMutation(
+    (body, { session, signal }) =>
+      callOperation("copy_without_missing_world_packs", {
+        path: { server_name: server },
+        session,
+        signal,
+        timeout: 0,
+        body,
+      }),
+    [["world-settings"], queryKeys.serverProperties(server)],
+  );
+  const duplicate =
+    data.active.toLowerCase() === name.toLowerCase() ||
+    data.worlds.some(
+      (entry) => entry.name.toLowerCase() === name.toLowerCase(),
+    );
+  const valid =
+    /^[A-Za-z0-9_ -]{1,80}$/.test(name) && name.trim() === name && !duplicate;
+  async function copy() {
+    if (
+      !valid ||
+      disabled ||
+      busy ||
+      data.running ||
+      report.world !== data.active
+    )
+      return;
+    setBusy(true);
+    setError("");
+    try {
+      if (
+        !(await confirmAction(
+          "Create a NEW inactive copy with only the listed missing pack references removed? Custom items, blocks and entities may be lost when Minecraft loads this copy. The original world, its database and backups will remain intact.",
+        ))
+      )
+        return;
+      const result = await mutation.mutateAsync({
+        active: data.active,
+        destination: name,
+        revision: report.revision,
+        missing_packs: report.missing_packs,
+        confirmed: true,
+      });
+      if (result.status !== "success")
+        throw new Error("Copy was not confirmed.");
+      addToast(result.message, "success");
+      await onCopied?.();
+    } catch (cause) {
+      setError(
+        cause.name === "AbortError" || cause.name === "TimeoutError"
+          ? "Completion was not confirmed. Refresh worlds before retrying."
+          : cause.message || "Pack cleanup copy failed.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="network-panel">
+      <h4>Missing pack cleanup</h4>
+      <p>
+        No matching inspected manifest was found for these exact references.
+        Install compatible packs if available. If you intentionally want to play
+        without them, create an inactive copy first. Marketplace content may be
+        unsupported on dedicated servers; missing manifests do not prove its
+        origin.
+      </p>
+      <ul>
+        {report.missing_packs.map((pack) => (
+          <li
+            key={pack.kind + ":" + pack.pack_id + ":" + pack.version.join(".")}
+          >
+            {pack.kind}: {pack.pack_id} — {pack.version.join(".")}
+          </li>
+        ))}
+      </ul>
+      {report.world !== data.active ? (
+        <p>
+          Only the active stopped world can be copied; select it separately
+          first.
+        </p>
+      ) : (
+        <>
+          <label className="form-group">
+            <span className="form-label">Pack cleanup world folder</span>
+            <input
+              className="form-input"
+              value={name}
+              maxLength={80}
+              disabled={disabled || busy}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </label>
+          <button
+            type="button"
+            className="action-button secondary"
+            disabled={disabled || busy || !valid || data.running}
+            onClick={copy}
+          >
+            Create inactive copy without missing packs
+          </button>
+          {name && duplicate && <p role="alert">Choose a new world folder.</p>}
+          {busy && <p role="status">Backing up and copying the world…</p>}
+          {error && <p role="alert">{error}</p>}
+        </>
+      )}
+    </section>
+  );
+}
+
+export default function WorldHealth({ server, data, disabled, onCopied }) {
   const [world, setWorld] = useState(data.active);
   const [report, setReport] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -139,6 +259,16 @@ export default function WorldHealth({ server, data, disabled }) {
               {report.omitted_findings} additional findings omitted by the
               report limit.
             </p>
+          )}
+          {report.missing_packs?.length > 0 && (
+            <MissingPackCopy
+              key={report.revision}
+              server={server}
+              data={data}
+              report={report}
+              disabled={blocked}
+              onCopied={onCopied}
+            />
           )}
           <p className="form-help-text">
             Record references are not verified Gamertags. Empty inventories and

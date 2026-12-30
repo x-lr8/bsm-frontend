@@ -217,6 +217,30 @@ describe("Backups", () => {
       await screen.findByText("Retention could not remove some older backups."),
     ).toBeInTheDocument();
   });
+  it("offers a settings-only clone backup preset without the world or script secrets", async () => {
+    render(<Backups />);
+    await screen.findByText("snapshot.bsmbackup");
+    fireEvent.click(screen.getByRole("button", { name: "Copy settings only" }));
+    expect(screen.getByLabelText("Mode")).toHaveValue("selected");
+    expect(api.post).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Create backup" }));
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith("/api/server/TestServer/backups", {
+        encrypted: null,
+        mode: "selected",
+        components: [
+          "server.properties",
+          "allowlist.json",
+          "permissions.json",
+          "bsm_settings",
+          "behavior_packs",
+          "resource_packs",
+          "development_behavior_packs",
+          "development_resource_packs",
+        ],
+      }),
+    );
+  });
   it("submits world-only coverage without root pack overrides", async () => {
     render(<Backups />);
     await screen.findByText("snapshot.bsmbackup");

@@ -2791,6 +2791,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/server/{server_name}/world/missing-pack-copy": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Copy Without Missing World Packs */
+    post: operations["copy_without_missing_world_packs"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/server/{server_name}/world/player-recovery": {
     parameters: {
       query?: never;
@@ -5843,6 +5860,34 @@ export interface components {
       /** Uptime Seconds */
       uptime_seconds?: number | null;
     };
+    /** MissingPackCopyRequest */
+    MissingPackCopyRequest: {
+      /** Active */
+      active: string;
+      /**
+       * Confirmed
+       * @constant
+       */
+      confirmed: true;
+      /** Destination */
+      destination: string;
+      /** Missing Packs */
+      missing_packs: components["schemas"]["MissingWorldPack"][];
+      /** Revision */
+      revision: string;
+    };
+    /** MissingWorldPack */
+    MissingWorldPack: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "behavior" | "resource";
+      /** Pack Id */
+      pack_id: string;
+      /** Version */
+      version: [number, number, number];
+    };
     /**
      * OperationActivity
      * @description Bounded, metadata-only global activity; recent results are not durable.
@@ -8229,6 +8274,8 @@ export interface components {
        * @enum {string}
        */
       metadata: "readable" | "unavailable";
+      /** Missing Packs */
+      missing_packs?: components["schemas"]["MissingWorldPack"][];
       /** Omitted Findings */
       omitted_findings: number;
       /** Pack References */
@@ -24837,6 +24884,113 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["TaskAcceptedResponse"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  copy_without_missing_world_packs: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        server_name: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MissingPackCopyRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorldSettingsResult"];
         };
       };
       /** @description Bad Request */

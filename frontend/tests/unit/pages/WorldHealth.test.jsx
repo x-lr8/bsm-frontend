@@ -1,8 +1,27 @@
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  cleanup,
+  waitFor,
+} from "@testing-library/react";
 import { vi, it, expect, afterEach } from "vitest";
 import WorldHealth from "../../../src/features/worlds/WorldHealth";
 
-const mocks = vi.hoisted(() => ({ request: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  request: vi.fn(),
+  confirm: vi.fn(),
+  toast: vi.fn(),
+}));
+vi.mock("../../../src/contexts/DialogContext", () => ({
+  useDialog: () => ({ confirmAction: mocks.confirm }),
+}));
+vi.mock("../../../src/contexts/ToastContext", () => ({
+  useToast: () => ({ addToast: mocks.toast }),
+}));
+vi.mock("../../../src/app/resourceQueries", () => ({
+  useResourceMutation: (fn) => ({ mutateAsync: (body) => fn(body, {}) }),
+}));
 vi.mock("../../../src/api/operations", () => ({
   callOperation: mocks.request,
 }));
@@ -106,4 +125,62 @@ it("shows progress during a scan and a visible request error on failure", async 
   expect(
     screen.getByRole("button", { name: "Run read-only diagnostics" }),
   ).toBeEnabled();
+});
+
+it("creates only a confirmed inactive cleanup copy of the active world", async () => {
+  const pack = {
+    kind: "behavior",
+    pack_id: "00000000-0000-4000-8000-000000000001",
+    version: [1, 0, 0],
+  };
+  const report = {
+    world: "Original",
+    revision: "a".repeat(64),
+    metadata: "readable",
+    database: "player_records_readable",
+    pack_references: 1,
+    missing_packs: [pack],
+    records: [],
+    findings: [],
+    omitted_findings: 0,
+  };
+  mocks.request
+    .mockResolvedValueOnce(report)
+    .mockResolvedValueOnce({ status: "success", message: "Copied" });
+  mocks.confirm.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  const copied = vi.fn();
+  render(<WorldHealth server="Synthetic" data={data} onCopied={copied} />);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Run read-only diagnostics" }),
+  );
+  await screen.findByText("Missing pack cleanup");
+  const button = screen.getByRole("button", {
+    name: "Create inactive copy without missing packs",
+  });
+  expect(button).toBeDisabled();
+  fireEvent.change(screen.getByLabelText("Pack cleanup world folder"), {
+    target: { value: "Original" },
+  });
+  expect(button).toBeDisabled();
+  fireEvent.change(screen.getByLabelText("Pack cleanup world folder"), {
+    target: { value: "Clean copy" },
+  });
+  fireEvent.click(button);
+  await waitFor(() => expect(button).toBeEnabled());
+  expect(mocks.request).toHaveBeenCalledTimes(1);
+  fireEvent.click(button);
+  await waitFor(() => expect(copied).toHaveBeenCalledOnce());
+  expect(mocks.request).toHaveBeenCalledWith(
+    "copy_without_missing_world_packs",
+    expect.objectContaining({
+      timeout: 0,
+      body: {
+        active: "Original",
+        destination: "Clean copy",
+        revision: report.revision,
+        missing_packs: [pack],
+        confirmed: true,
+      },
+    }),
+  );
 });

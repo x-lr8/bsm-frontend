@@ -6584,6 +6584,91 @@
         "title": "MetricsSample",
         "type": "object"
       },
+      "MissingPackCopyRequest": {
+        "properties": {
+          "active": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Active",
+            "type": "string"
+          },
+          "confirmed": {
+            "const": true,
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "destination": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Destination",
+            "type": "string"
+          },
+          "missing_packs": {
+            "items": {
+              "$ref": "#/components/schemas/MissingWorldPack"
+            },
+            "maxItems": 512,
+            "minItems": 1,
+            "title": "Missing Packs",
+            "type": "array"
+          },
+          "revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Revision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "destination",
+          "revision",
+          "missing_packs",
+          "confirmed"
+        ],
+        "title": "MissingPackCopyRequest",
+        "type": "object"
+      },
+      "MissingWorldPack": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "behavior",
+              "resource"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "pack_id": {
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "title": "Pack Id",
+            "type": "string"
+          },
+          "version": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Version",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "pack_id",
+          "version"
+        ],
+        "title": "MissingWorldPack",
+        "type": "object"
+      },
       "OperationActivity": {
         "additionalProperties": false,
         "description": "Bounded, metadata-only global activity; recent results are not durable.",
@@ -12061,6 +12146,13 @@
             ],
             "title": "Metadata",
             "type": "string"
+          },
+          "missing_packs": {
+            "items": {
+              "$ref": "#/components/schemas/MissingWorldPack"
+            },
+            "title": "Missing Packs",
+            "type": "array"
           },
           "omitted_findings": {
             "title": "Omitted Findings",
@@ -37573,6 +37665,165 @@
           "integration_tokens": "supported",
           "required_permissions": [
             "worlds:manage"
+          ],
+          "resource_scope": "server",
+          "version": 1
+        }
+      }
+    },
+    "/api/server/{server_name}/world/missing-pack-copy": {
+      "post": {
+        "operationId": "copy_without_missing_world_packs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "server_name",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "title": "The name of the server",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MissingPackCopyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldSettingsResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": [
+              "files:manage"
+            ]
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Copy Without Missing World Packs",
+        "tags": [
+          "Server Files"
+        ],
+        "x-bsm-access": {
+          "additional_checks": [
+            "recent-interactive-verification"
+          ],
+          "allowed_roles": [
+            "admin"
+          ],
+          "authentication": "required",
+          "classification": "permission",
+          "integration_tokens": "unsupported",
+          "required_permissions": [
+            "files:manage"
           ],
           "resource_scope": "server",
           "version": 1
