@@ -245,3 +245,55 @@ This belongs in core plus frontend, not an optional plugin.
 ## World settings layout refresh (DEV)
 
 Move World settings below the complete Properties form, collapsed by default with the active world visible in the summary. Independently collapse world management, trash, import, diagnostics, recovery, and experiments. Use consistent theme-aware controls, compact action rows, responsive wrapping and aligned experiment toggles. Preserve drafts when collapsing, existing status/permission/confirmation checks, and every API operation; no backend or data migration is needed. DEV acceptance pending.
+
+
+## Player Activity & Playtime (planned DEV feature)
+
+Implement the optional Player Activity plugin as the next historical player
+management enhancement. BSM already provides live presence, the global
+Gamertag/XUID directory, known-player log scans and recent console logs; see
+[server management](https://bedrock-server-manager.readthedocs.io/en/latest/features/server_management.html)
+and [configuration](https://bedrock-server-manager.readthedocs.io/en/latest/features/configuration.html).
+Reuse the built-in `after_server_player_connected`,
+`after_server_player_disconnected`, `after_server_players_change` and
+runtime/lifecycle evidence rather than installing an add-on in every world.
+
+- Per-server and fleet activity view: currently connected players, observed
+  session start and elapsed connected time, first/last seen, last join/leave,
+  total confirmed connected time, session count, average/longest completed
+  session and filtering by player/server/date. Show a chronological timeline
+  of joins, leaves, server stops/restarts and incomplete observations.
+- Player detail: session table with local-time display, date, start/end,
+  duration, explicit server identity and completion status; daily/weekly/monthly
+  totals and trend charts; optional CSV export restricted to authorized servers.
+  Avoid disclosing XUIDs in the default view. Connected time is not proof of
+  active gameplay; no AFK, chat, movement, inventory, death or achievement
+  tracking by default.
+- Persist only minimal activity metadata in plugin-owned local storage,
+  independent of Bedrock world/LevelDB, canonical player directory,
+  permissions, backups and existing logs. Deduplicate by server/process
+  generation, XUID and transition sequence; distinguish server scope and
+  unresolved identities. Use UTC internally; timezone conversion in UI.
+  Handle crashes, process restart, BSM downtime, plugin disable/reload,
+  missed/duplicate/out-of-order events, and unavailable presence without
+  inventing disconnect times. Mark uncertain sessions and exclude unknown
+  durations from confirmed totals; do not double-count overlaps across servers.
+- Optional, explicitly requested read-only backfill from retained timestamped
+  logs, bounded and idempotent with preview/coverage warnings. Missing or
+  rotated logs are not reconstructable. Default history begins when enabled;
+  no historical activity inferred from inventory or allowlist.
+- Per-server opt-in, configurable retention, scoped role/permission enforcement,
+  explicit export/deletion with review, and clear collection/coverage state.
+  Activity logging must not impair player connections or server start/stop if
+  storage is unavailable. Do not capture chat or network addresses.
+- DEV acceptance: connect/disconnect and reconnect, concurrent players on
+  distinct servers, clean restart, crash/stale session, plugin reload,
+  missing/duplicate events, date-range totals and timezones, scoped access,
+  retention/export, and existing gameplay/player/world/backup preservation.
+
+Architecture: plugin owns session storage and aggregation via documented events;
+frontend exposes an integrated Player Activity page only when the plugin is
+enabled and the account has access. No new parallel canonical player database
+or invasive gameplay telemetry. Core contracts change only if a required
+supported event or authorization capability is genuinely missing. Keep main
+and production unchanged until approved.
